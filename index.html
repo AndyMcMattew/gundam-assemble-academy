@@ -12,6 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Accademia Piloti">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -36,9 +37,57 @@ button:focus-visible,select:focus-visible,input:focus-visible,.hx:focus-visible{
 select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>try{const t=localStorage.getItem("ga-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const t=localStorage.getItem("ga-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+/* Intro animata: una volta per sessione, saltata se l'utente preferisce meno animazioni. */
+try{if(sessionStorage.getItem("ga-intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("nointro");else sessionStorage.setItem("ga-intro","1")}catch(e){}</script>
 </head>
 <body>
+
+<style>
+/* ===== intro animata ===== */
+.intro{position:fixed;inset:0;z-index:100;background:var(--hdr);color:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer;animation:inOut .5s ease-in 2.7s forwards}
+html.nointro .intro{display:none}
+.intro .grid{position:absolute;inset:-20%;opacity:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 56 16v32L28 64 0 48V16zM28 64v33' fill='none' stroke='%23ffffff' stroke-opacity='.12' stroke-width='1.5'/%3E%3C/svg%3E");animation:gridIn 1.2s ease-out forwards,drift 6s linear infinite}
+.intro .scan{position:absolute;left:0;right:0;height:120px;top:-120px;background:linear-gradient(transparent,rgba(255,255,255,.12),transparent);animation:scan 1.6s ease-in-out .2s 1 forwards}
+.intro .core{position:relative;display:grid;justify-items:center;gap:18px;padding:20px;text-align:center}
+.intro svg.big{width:min(42vw,170px);height:auto;overflow:visible;filter:drop-shadow(0 8px 24px rgba(0,0,0,.35))}
+.intro .hexo{fill:transparent;stroke:#fff;stroke-width:2.5;stroke-dasharray:260;stroke-dashoffset:260;animation:draw .7s cubic-bezier(.6,0,.3,1) .15s forwards,fillR .35s ease-out .8s forwards}
+.intro .vfin{opacity:0;transform:translateY(-38px);animation:drop .45s cubic-bezier(.2,1.4,.4,1) 1.05s forwards}
+.intro .ring{fill:none;stroke:#f5c400;stroke-width:2;opacity:0;transform-origin:50px 50px;animation:ring .7s ease-out 1.45s forwards}
+.intro .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:flash .5s ease-out 1.45s}
+.intro h2{font:700 clamp(28px,7vw,46px)/1 "Chakra Petch",sans-serif;letter-spacing:.06em;clip-path:inset(0 100% 0 0);animation:wipe .55s cubic-bezier(.6,0,.3,1) 1.6s forwards}
+.intro .sub{font:600 clamp(13px,3.4vw,16px) "Chakra Petch",sans-serif;letter-spacing:.24em;color:#f5c400;opacity:0;animation:fadeUp .4s ease-out 1.95s forwards}
+.intro .load{width:min(60vw,240px);height:4px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden;opacity:0;animation:fadeUp .3s ease-out 1.9s forwards}
+.intro .load i{display:block;height:100%;width:0;background:#f5c400;animation:fill .7s ease-in-out 2s forwards}
+.intro .st{font:600 11px "Chakra Petch",sans-serif;letter-spacing:.3em;opacity:0;animation:blink .9s steps(2) 2.1s 2 forwards}
+.intro .skip{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));right:20px;font:500 13px Barlow,sans-serif;opacity:.6}
+.intro.out{animation:inOut .35s ease-in forwards}
+@keyframes gridIn{to{opacity:1}}@keyframes drift{to{transform:translateY(97px)}}
+@keyframes scan{to{top:110%}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fillR{to{fill:#d7263d;stroke:#d7263d}}
+@keyframes drop{to{opacity:1;transform:none}}
+@keyframes ring{0%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes flash{0%{opacity:.55}100%{opacity:0}}
+@keyframes wipe{to{clip-path:inset(0 0 0 0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fill{to{width:100%}}
+@keyframes blink{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes inOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+</style>
+<div class="intro" id="intro" role="presentation" aria-hidden="true">
+  <div class="grid"></div><div class="scan"></div><div class="flash"></div>
+  <div class="core">
+    <svg class="big" viewBox="0 0 100 100"><path class="hexo" d="M50 10 85 30v40L50 90 15 70V30z"/><circle class="ring" cx="50" cy="50" r="44"/><path class="vfin" d="M14 24 44 47 50 43 56 47 86 24 59 60 50 68 41 60z" fill="#f5c400" transform="translate(0,6)"/></svg>
+    <h2>ACCADEMIA PILOTI</h2>
+    <div class="sub">GUIDA A GUNDAM ASSEMBLE</div>
+    <div class="load"><i></i></div>
+    <div class="st">SISTEMI PRONTI</div>
+  </div>
+  <div class="skip">Tocca per saltare</div>
+</div>
+<script>{const el=document.getElementById("intro");if(el){const end=()=>{if(!el.isConnected)return;el.classList.add("out");setTimeout(()=>el.remove(),380)};
+if(document.documentElement.classList.contains("nointro"))el.remove();else{el.addEventListener("click",end);addEventListener("keydown",end,{once:true});setTimeout(()=>el.isConnected&&el.remove(),3300)}}}</script>
 
 <style>
 .top{background:var(--hdr);color:#fff}
@@ -53,6 +102,7 @@ html.lesson .mis{padding-top:calc(clamp(20px,3vw,40px) + env(safe-area-inset-top
 @media (display-mode:standalone){
 .top .band{padding-top:calc(62px + env(safe-area-inset-top))}
 html.lesson .mis{padding-top:calc(clamp(20px,3vw,40px) + 44px + env(safe-area-inset-top))}}
+.brand{display:flex;gap:14px;align-items:center}.brand .logo{width:clamp(48px,9vw,64px);height:auto;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
 .top h1{font-size:clamp(24px,3.4vw,36px)}
 .top h1 span{color:var(--yel)}
 .top p{margin:4px 0 0;opacity:.85}
@@ -71,7 +121,7 @@ html.lesson .mis{padding-top:calc(clamp(20px,3vw,40px) + 44px + env(safe-area-in
 </style>
 <div class="sbar" aria-hidden="true"></div>
 <header class="top"><div class="band">
-  <div><h1>Accademia Piloti <span>guida a Gundam Assemble</span></h1><p>Il Core Rulebook v1.0 come il tutorial di un videogioco · fan tool non ufficiale</p></div>
+  <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 10 85 30v40L50 90 15 70V30z" fill="#d7263d"/><path d="M14 24 44 47 50 43 56 47 86 24 59 60 50 68 41 60z" fill="#f5c400" transform="translate(0,6)"/></svg><div><h1>Accademia Piloti <span>guida a Gundam Assemble</span></h1><p>Il Core Rulebook v1.0 come il tutorial di un videogioco · fan tool non ufficiale</p></div></div>
   <div class="pilot"><div class="badge" id="rkIcon">1</div><div class="xp"><b id="rkName">Recluta</b> · <span id="xpTxt">0 XP</span><div class="bar"><i id="xpBar"></i></div><small id="xpNext"></small></div><button class="thm" id="thm" role="switch" aria-checked="false" aria-label="Tema scuro"><span class="tr"><span class="kn"><svg class="ic sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><g stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg><svg class="ic moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg></span></span></button></div>
 </div></header>
 

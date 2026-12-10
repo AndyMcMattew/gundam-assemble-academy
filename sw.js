@@ -1,6 +1,6 @@
 // Service worker: rende l'app utilizzabile offline.
 // Quando aggiorni index.html, cambia il numero di VERSION per far scaricare la nuova versione a tutti.
-const VERSION = "v11";
+const VERSION = "v12";
 const CACHE = "accademia-piloti-" + VERSION;
 const FILES = [
   "./",
@@ -10,7 +10,8 @@ const FILES = [
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png",
-  "./icons/favicon-32.png"
+  "./icons/favicon-32.png",
+  "./icons/icon.svg"
 ];
 
 self.addEventListener("install", e => {
