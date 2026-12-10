@@ -274,11 +274,11 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 16px 30px
   <h2>Scheda di riferimento rapido</h2>
   <div class="refg">
     <div><b>Partita</b>2 Fasi × 10 round. Vince chi ha più punti vittoria; in parità vince l'ultimo giocatore ad aver agito.</div>
-    <div><b>Attivazione</b>Advance (fino a 3 esagoni) + una Azione Primaria obbligatoria: Attacco (TL dell'arma) · Dash 2 TL, 2 esagoni · Energize 2 TL, +1 Energia · Rescue 2 TL, +2 PV. Max 1 carta Tattica.</div>
+    <div><b>Attivazione</b>Advance (fino a 3 esagoni) + una Azione Primaria obbligatoria: Attacco (TL dell'arma) · Dash 2 TL, 2 esagoni · Energize 2 TL, +1 Energia · Rescue 2 TL, +2 VP. Max 1 carta Tattica.</div>
     <div><b>Colpire</b>4+ su d10 colpisce. 1 manca sempre, 9–10 è critico e colpisce sempre. La Precisione non tocca 1, 9 e 10.</div>
     <div><b>Precisione</b>Bersaglio più in basso +1, più in alto −1. Acqua/detriti −1 per bersaglio e −1 per attaccante. Minovsky −2 contro non adiacenti (non cumulativo).</div>
     <div><b>Movimento</b>Salire costa +1 per livello. Ingaggiato, in acqua o detriti: −1 esagono al movimento iniziato lì. Velocità solo sull'Advance.</div>
-    <div><b>Sconfitta</b>PV all'avversario, unità in Riserva, gettone +2 TL, PF pieni, stati rimossi, Energia e Upgrade restano.</div>
+    <div><b>Sconfitta</b>VP all'avversario, unità in Riserva, gettone +2 TL, HP pieni, stati rimossi, Energia e Upgrade restano.</div>
     <div><b>Punti vittoria</b>Unità: suo valore · Guarnigione nemica: 2 · Rescue: 2 · Obiettivi e scenario a fine Fase.</div>
   </div>
 </section>
@@ -323,17 +323,17 @@ const M=[
 {id:"brief",s:0,t:"Briefing",sub:"Lo scopo del gioco",steps:[
 {k:"t",h:"Benvenuto in accademia, pilota",x:`<p>Sono il tuo istruttore. Ti insegnerò Gundam Assemble <b>una regola alla volta</b>: io spiego, tu provi subito.</p><p>Il Settore 1 segue la <b>guida rapida ufficiale</b>: finito quello, puoi già giocare. Premi <b>Continua</b>.</p>`},
 {k:"t",h:"Che gioco è",x:`<p>Gundam Assemble è un gioco tattico di miniature. Guidi una <b>squadra di Mobile Suit</b> su una mappa a <b>esagoni</b> e combatti per completare gli obiettivi dello <b>scenario</b>.</p>`},
-{k:"t",h:"Quanto dura",x:`<p>Una partita dura <b>2 Fasi</b>. Ogni Fase ha <b>10 round</b>.</p>`},
+{k:"t",h:"Quanto dura",x:`<p>Una partita dura <b>2 Fasi</b> (<i>Phase</i>). Ogni Fase ha <b>10 round</b>.</p>`},
 {k:"q",q:"Quanti round dura in tutto una partita standard?",o:["10","20","Finché un giocatore resta senza unità"],a:1,x:"Due Fasi da 10 round: 20 round.",h:"Moltiplica le Fasi per i round di ogni Fase."},
-{k:"t",h:"Come si vince",x:`<p>Vince chi ha più <b>punti vittoria (PV)</b> alla fine. Li guadagni sconfiggendo unità nemiche, salvando o abbattendo Guarnigioni, controllando Obiettivi e completando gli obiettivi dello scenario. Li vedremo nell'ultima missione del settore.</p>`},
+{k:"t",h:"Come si vince",x:`<p>Vince chi ha più <b>punti vittoria</b> (<b>VP</b>, <i>Victory Points</i>) alla fine. Li guadagni sconfiggendo unità nemiche, salvando o abbattendo Guarnigioni (<i>Garrison</i>), controllando Obiettivi (<i>Objective</i>) e completando gli obiettivi dello scenario. Li vedremo nell'ultima missione del settore.</p>`},
 {k:"q",q:"Cosa decide il vincitore nella maggior parte degli scenari?",o:["Chi distrugge tutte le unità nemiche","Chi ha più punti vittoria a fine partita","Chi controlla più esagoni"],a:1,x:"Contano i punti vittoria."}]},
 
 {id:"card",s:0,t:"Hangar",sub:"La carta unità",steps:[
 {k:"t",h:"Cosa porta ogni unità",x:`<p>Ogni unità ha:</p><ul><li>la <b>miniatura</b> sulla mappa;</li><li>la <b>carta unità</b> con statistiche, armi e abilità;</li><li>un <b>gettone Timeline</b>, che dice quando agisce.</li></ul>`},
-{k:"t",h:"I tre numeri chiave",x:`<ul><li><b>PF</b>: punti ferita; a zero l'unità è sconfitta.</li><li><b>PV</b>: i punti vittoria che guadagna l'avversario se la sconfigge.</li><li><b>TL</b>: valore Timeline iniziale, cioè il round in cui parte.</li></ul>`},
+{k:"t",h:"I tre numeri chiave",x:`<ul><li><b>HP</b> (<i>Hit Points</i>): punti ferita; a zero l'unità è sconfitta.</li><li><b>VP</b> (<i>Victory Points</i>): i punti vittoria che guadagna l'avversario se la sconfigge.</li><li><b>TL</b> (<i>Timeline</i>): valore Timeline iniziale, cioè il round in cui parte.</li></ul>`},
 {k:"t",h:"Il resto della carta",x:`<p>Nome dell'unità e titolo, <b>tratti</b> (pilota e fazione), <b>armi</b>, <b>abilità</b> e il <b>numero della carta</b>, che serve quando costruisci la squadra.</p>`},
 {k:"do",w:"card",x:`<p>Ecco una carta d'esempio. Trova le parti che ti chiedo, una alla volta.</p>`,g:"Tocca le parti della carta nell'ordine richiesto",cfg:{seq:["hp","vp","tl","tr","wp","no"]}},
-{k:"q",q:"Un'unità ha PV 3. Cosa significa?",o:["Ha 3 punti ferita","L'avversario guadagna 3 punti vittoria se la sconfigge","Parte dal round 3 della Timeline"],a:1,x:"PV = punti vittoria che concede all'avversario.",h:"I punti ferita sono PF, il valore iniziale della Timeline è TL."}]},
+{k:"q",q:"Un'unità ha VP 3. Cosa significa?",o:["Ha 3 punti ferita","L'avversario guadagna 3 punti vittoria se la sconfigge","Parte dal round 3 della Timeline"],a:1,x:"VP = punti vittoria che concede all'avversario.",h:"I punti ferita sono HP, il valore iniziale della Timeline è TL."}]},
 
 {id:"setup",s:0,t:"Preparazione",sub:"Mettere in campo la partita",steps:[
 {k:"t",h:"Il tavolo",x:`<p>Piazza il tabellone al centro. Poi, come indica lo scenario, aggiungi: Basi o Carrier, Guarnigioni, Upgrade, Energia, Obiettivi dello scenario e terreno.</p><p>Upgrade extra, segnalini stato, Energia, dadi d'attacco e segnalini controllo restano a portata di tutti.</p>`},
@@ -351,7 +351,7 @@ const M=[
 {k:"q",q:"Quante Azioni Primarie devi fare in un'attivazione normale?",o:["Nessuna, sono facoltative","Esattamente una","Quante vuoi pagando TL"],a:1,x:"Una, obbligatoria."},
 {k:"t",h:"Dash",x:`<p>Il Dash si può fare <b>prima o dopo</b> l'Advance e ti dà <b>2 esagoni in più</b>.</p><div class="tip">Advance + Dash = fino a 5 esagoni in un'attivazione, al costo di 2 TL.</div>`},
 {k:"q",q:"Vuoi raggiungere un esagono a 5 di distanza in questa attivazione. Cosa fai?",o:["Advance due volte","Advance + Dash","Dash + Energize"],a:1,x:"3 di Advance + 2 di Dash. Il Dash è la tua Azione Primaria.",h:"L'Advance si fa una volta sola, e hai una sola Azione Primaria."},
-{k:"t",h:"Entrare in campo",x:`<p>Dal manuale, quello che serve per la prima mossa: le unità partono nella <b>Riserva</b>, fuori dal tabellone. La prima volta che le attivi le <b>schieri</b> sull'esagono della tua Base (o accanto al centro del tuo Carrier) e agiscono subito.</p><p>Nessuna unità può restare su una Base: deve <b>muoversi almeno di un esagono</b>.</p>`},
+{k:"t",h:"Entrare in campo",x:`<p>Dal manuale, quello che serve per la prima mossa: le unità partono nella <b>Riserva</b> (<i>Reserve</i>), fuori dal tabellone. La prima volta che le attivi le <b>schieri</b> sull'esagono della tua Base (o accanto al centro del tuo Carrier) e agiscono subito.</p><p>Nessuna unità può restare su una Base: deve <b>muoversi almeno di un esagono</b>.</p>`},
 {k:"q",q:"Puoi schierare un'unità e lasciarla ferma sulla Base?",o:["Sì","No, deve muoversi di almeno un esagono"],a:1,x:"Nessuna unità può terminare il movimento su una Base."}]},
 
 {id:"tl",s:0,t:"La Timeline",sub:"Il tempo è la tua risorsa",steps:[
@@ -363,7 +363,7 @@ const M=[
 {k:"do",w:"tl",x:`<p>Lo Zeong nemico agisce al round 8 della Fase 1 e spara un'arma da <b>4 TL</b>.</p>`,g:"Tocca il round dove finisce il suo gettone",cfg:{from:[1,8],cost:4,ans:[2,2],enemy:true}},
 {k:"t",h:"Round affollati",x:`<ul><li>Se il tuo gettone arriva su un round dove hai già altri gettoni, va <b>sotto</b> la pila. L'ordine libero vale solo all'inizio della partita.</li><li>Se in un round ci sono gettoni di entrambi i giocatori, comincia <b>l'avversario di chi ha agito per ultimo</b>.</li></ul>`},
 {k:"q",q:"Il tuo gettone arriva al round 5, dove c'è già un tuo alleato. Dove lo metti?",o:["In cima: agisce per primo","Sotto la pila","Scegli tu"],a:1,x:"Chi arriva dopo va sotto.",h:"La scelta libera vale solo all'inizio della partita."},
-{k:"t",h:"Fine Fase",x:`<p>Dopo il round 10 finisce la Fase 1: si contano gli obiettivi della Fase, ognuno <b>pesca altre 3 carte</b> e inizia la Fase 2. Alla fine della Fase 2 si contano i PV e si proclama il vincitore.</p>`},
+{k:"t",h:"Fine Fase",x:`<p>Dopo il round 10 finisce la Fase 1: si contano gli obiettivi della Fase, ognuno <b>pesca altre 3 carte</b> e inizia la Fase 2. Alla fine della Fase 2 si contano i VP e si proclama il vincitore.</p>`},
 {k:"sim",w:"simTL",x:`<p>Laboratorio libero: spendi il tempo del Gundam e guarda cosa succede quando sfori il 10. Quando hai finito, prosegui.</p>`},
 {k:"q",q:"Sei al round 9 e attacchi con un'arma da 3 TL. Dove finisci?",o:["Round 10 della Fase attuale","Round 2 della Fase successiva","Round 12"],a:1,x:"9→10 è un passo, poi riparti: 1, 2."}]},
 
@@ -376,8 +376,8 @@ const M=[
 {k:"do",w:"board",x:`<p>Il muro scuro è <b>terreno invalicabile</b>. Ci sono due varchi: uno con un tuo alleato (<b>A</b>), uno con un nemico (<b>Z</b>).</p>`,g:"Passa dal varco giusto e raggiungi l'esagono giallo",cfg:{mode:"move",rows:["...x...",".......","...x...",".......","...x..."],u:[{l:"G",s:"a",at:[2,2]},{l:"A",s:"a",at:[3,1]},{l:"Z",s:"e",at:[3,3]}],goal:[4,2]}}]},
 
 {id:"atk",s:0,t:"Fuoco!",sub:"Attaccare",steps:[
-{k:"t",h:"Come si attacca",x:`<ol><li>Scegli un'<b>arma</b> della carta unità.</li><li>Avanza il gettone Timeline del suo <b>costo TL</b>.</li><li>Scegli un <b>bersaglio in gittata</b>.</li><li>Tira tanti dadi quanta è la <b>Forza</b> dell'arma.</li><li>Infliggi i danni.</li></ol>`},
-{k:"t",h:"Gittata",x:`<p>Puoi colpire un bersaglio entro la <b>gittata</b> dell'arma, se hai la <b>linea di vista</b> libera (le regole precise sono nel Settore 2). Oltre alle unità, a seconda dello scenario puoi colpire anche Basi, Carrier e Guarnigioni.</p>`},
+{k:"t",h:"Come si attacca",x:`<ol><li>Scegli un'<b>arma</b> della carta unità.</li><li>Avanza il gettone Timeline del suo <b>costo TL</b>.</li><li>Scegli un <b>bersaglio in gittata</b>.</li><li>Tira tanti dadi quanta è la <b>Forza</b> (<i>Strength</i>) dell'arma.</li><li>Infliggi i danni.</li></ol>`},
+{k:"t",h:"Gittata",x:`<p>Puoi colpire un bersaglio entro la <b>gittata</b> dell'arma, se hai la <b>linea di vista</b> (<i>Line of Sight</i>) libera (le regole precise sono nel Settore 2). Oltre alle unità, a seconda dello scenario puoi colpire anche Basi, Carrier e Guarnigioni.</p>`},
 {k:"do",w:"board",x:`<p>Il tuo G imbraccia un fucile con <b>gittata 3</b>. Su questa piana nulla blocca la vista.</p>`,g:"Tocca tutti i nemici che puoi colpire",cfg:{mode:"target",rg:3,rows:[".......",".......",".......",".......","......."],u:[{l:"G",s:"a",at:[1,2]},{l:"Z1",s:"e",at:[3,1]},{l:"Z2",s:"e",at:[5,2]},{l:"Z3",s:"e",at:[3,4]},{l:"Z4",s:"e",at:[6,4]}]}},
 {k:"t",h:"Colpi e danni",x:`<p>Ogni dado con <b>4 o più</b> è un colpo. Il bersaglio perde tanti punti ferita quanti sono i colpi.</p>`},
 {k:"t",h:"Critici",x:`<p>Un <b>9 o 10</b> è un <b>critico</b>: colpisce sempre e può attivare l'<b>effetto critico</b> dell'arma. Salvo indicazioni diverse, l'effetto scatta <b>una sola volta per attacco</b>; alcune armi richiedono più critici.</p>`},
@@ -396,33 +396,33 @@ const M=[
 {k:"q",q:"Quante carte resteranno nel mazzo a fine partita, senza pescate extra?",o:["0","3","6"],a:1,x:"9 − 3 iniziali − 3 a fine Fase 1 = 3."}]},
 
 {id:"win",s:0,t:"Punti vittoria",sub:"Come si vince davvero",steps:[
-{k:"t",h:"Abbattere le unità",x:`<p>Porta a zero i punti ferita di un'unità nemica e guadagni i <b>PV</b> scritti sulla sua carta. L'unità sconfitta esce dal tabellone e il suo gettone avanza subito di <b>2 round</b>.</p>`},
+{k:"t",h:"Abbattere le unità",x:`<p>Porta a zero i punti ferita di un'unità nemica e guadagni i <b>VP</b> scritti sulla sua carta. L'unità sconfitta esce dal tabellone e il suo gettone avanza subito di <b>2 round</b>.</p>`},
 {k:"do",w:"tl",x:`<p>Il tuo Gundam ha il gettone al round 6 e viene abbattuto.</p>`,g:"Tocca dove va il gettone dopo la penalità",cfg:{from:[1,6],cost:2,ans:[1,8]}},
-{k:"t",h:"Contestare un Obiettivo",x:`<p>Un'unità che <b>termina la sua attivazione</b> sopra o accanto a un Obiettivo lo <b>contesta</b>. Vince se lì intorno ci sono <b>più unità alleate che nemiche</b>.</p><ul><li>Obiettivo neutrale → lo <b>catturi</b>.</li><li>Obiettivo avversario → torna <b>neutrale</b>.</li></ul><p>Gli Obiettivi che controlli danno PV come dice lo scenario.</p>`},
+{k:"t",h:"Contestare un Obiettivo",x:`<p>Un'unità che <b>termina la sua attivazione</b> sopra o accanto a un Obiettivo lo <b>contesta</b>. Vince se lì intorno ci sono <b>più unità alleate che nemiche</b>.</p><ul><li>Obiettivo neutrale → lo <b>catturi</b>.</li><li>Obiettivo avversario → torna <b>neutrale</b>.</li></ul><p>Gli Obiettivi che controlli danno VP come dice lo scenario.</p>`},
 {k:"q",q:"Finisci l'attivazione accanto a un Obiettivo neutrale: ci sono 2 tuoi alleati (te compreso) e 2 nemici. Cosa succede?",o:["Lo catturi","Resta neutrale","Lo cattura l'avversario"],a:1,x:"Servono più alleati che nemici: 2 contro 2 non basta."},
 {k:"q",q:"Un Obiettivo è dell'avversario e tu vinci la contesa. Cosa succede?",o:["Diventa tuo","Torna neutrale"],a:1,x:"Prima torna neutrale; servirà un'altra contesa per catturarlo."},
-{k:"t",h:"Guarnigioni",x:`<ul><li>Una Guarnigione <b>alleata</b> si salva con <b>Rescue</b>: 2 TL, con un'unità adiacente. La togli e prendi <b>2 PV</b>.</li><li>Una Guarnigione <b>nemica</b> si abbatte attaccandola: basta 1 danno. La togli e prendi <b>2 PV</b>.</li></ul>`},
-{k:"q",q:"Salvi una tua Guarnigione con Rescue. Quanti PV prendi?",o:["1","2","Nessuno, la salvi e basta"],a:1,x:"Rescue vale 2 PV, come abbattere una Guarnigione nemica."},
-{k:"t",h:"Obiettivi dello scenario",x:`<p>Molti scenari danno PV extra se completi condizioni speciali, scritte sulle carte Obiettivo dello scenario. Leggile all'inizio: spesso decidono la partita.</p>`},
+{k:"t",h:"Guarnigioni",x:`<ul><li>Una Guarnigione <b>alleata</b> si salva con <b>Rescue</b>: 2 TL, con un'unità adiacente. La togli e prendi <b>2 VP</b>.</li><li>Una Guarnigione <b>nemica</b> si abbatte attaccandola: basta 1 danno. La togli e prendi <b>2 VP</b>.</li></ul>`},
+{k:"q",q:"Salvi una tua Guarnigione con Rescue. Quanti VP prendi?",o:["1","2","Nessuno, la salvi e basta"],a:1,x:"Rescue vale 2 VP, come abbattere una Guarnigione nemica."},
+{k:"t",h:"Obiettivi dello scenario",x:`<p>Molti scenari danno VP extra se completi condizioni speciali, scritte sulle carte Obiettivo dello scenario. Leggile all'inizio: spesso decidono la partita.</p>`},
 {k:"t",h:"Pronto alla battaglia!",x:`<p>Hai finito la guida rapida: <b>puoi giocare la prima partita</b>. Il Settore 2 aggiunge le regole complete del manuale: ingaggio, quota, linea di vista, terreno e stati.</p>`}]},
 
 /* ---------- SETTORE 2 · PILOTA (regolamento completo) ---------- */
 {id:"eng",s:1,t:"Corpo a corpo",sub:"Ingaggio e Velocità",steps:[
 {k:"t",h:"Dettagli di movimento",x:`<p>Se ti muovi, non puoi finire nell'esagono da cui sei partito. Non puoi attraversare nemici, Guarnigioni nemiche, Carrier o strutture nemiche.</p>`},
-{k:"t",h:"Ingaggio",x:`<p>Sei <b>Ingaggiato</b> quando sei adiacente a un'unità o Guarnigione nemica <b>alla stessa quota</b>. Finché lo sei:</p><ul><li>ogni movimento che inizi ha <b>−1 esagono</b>;</li><li>ogni tuo attacco deve colpire <b>almeno uno</b> dei nemici con cui sei Ingaggiato.</li></ul>`},
+{k:"t",h:"Ingaggio",x:`<p>Sei <b>Ingaggiato</b> (<i>Engaged</i>) quando sei adiacente a un'unità o Guarnigione nemica <b>alla stessa quota</b>. Finché lo sei:</p><ul><li>ogni movimento che inizi ha <b>−1 esagono</b>;</li><li>ogni tuo attacco deve colpire <b>almeno uno</b> dei nemici con cui sei Ingaggiato.</li></ul>`},
 {k:"do",w:"board",x:`<p>Uno Zaku (<b>Z</b>) è attaccato a te. Guarda quanti esagoni ti restano per sganciarti.</p>`,g:"Sganciati raggiungendo l'esagono giallo",cfg:{mode:"move",rows:[".......",".......",".......",".......","......."],u:[{l:"G",s:"a",at:[2,2]},{l:"Z",s:"e",at:[3,2]}],goal:[0,2]}},
 {k:"do",w:"board",x:`<p>Fucile a gittata 3. Uno Zaku è adiacente a te alla stessa quota.</p>`,g:"Tocca tutti i bersagli validi",cfg:{mode:"target",rg:3,rows:[".......",".......",".......",".......","......."],u:[{l:"G",s:"a",at:[2,2]},{l:"Z1",s:"e",at:[3,2]},{l:"Z2",s:"e",at:[2,0]},{l:"Z3",s:"e",at:[4,4]}]}},
-{k:"t",h:"Velocità",x:`<p>Gli Upgrade e le abilità di <b>Velocità</b> danno +1 esagono ciascuno, ma <b>solo all'Advance</b>. Il Dash resta di 2.</p>`},
+{k:"t",h:"Velocità",x:`<p>Gli Upgrade e le abilità di <b>Velocità</b> (<i>Speed</i>) danno +1 esagono ciascuno, ma <b>solo all'Advance</b>. Il Dash resta di 2.</p>`},
 {k:"q",q:"Sei Ingaggiato e hai un Upgrade Velocità. Quanti esagoni fai con l'Advance?",o:["2","3","4"],a:1,x:"3 + 1 Velocità − 1 Ingaggio = 3."},
 {k:"q",q:"Hai un Upgrade Velocità. Quanto vale il tuo Dash?",o:["3 esagoni","2 esagoni"],a:1,x:"La Velocità migliora solo l'Advance."}]},
 
 {id:"elev",s:1,t:"Alta quota",sub:"Elevazione e salti",steps:[
-{k:"t",h:"I livelli",x:`<p>Il livello più basso è il <b>suolo</b> (quota 0). Ogni gradino sopra è +1: quota 1, quota 2…</p>`},
+{k:"t",h:"I livelli",x:`<p>Il livello più basso è il <b>suolo</b> (quota 0). Nel manuale la quota si chiama <i>elevation</i>. Ogni gradino sopra è +1: quota 1, quota 2…</p>`},
 {k:"t",h:"Salire costa",x:`<p>Per salire spendi <b>1 movimento in più per ogni livello</b> guadagnato. Scendere è gratis. Se non puoi pagare, non puoi salire.</p><div class="ex">Dal suolo alla quota 1: 2 movimenti per un esagono. Dal suolo direttamente alla quota 2: 3 movimenti.</div>`},
 {k:"do",w:"board",x:`<p>I numeri ▲ indicano la quota. Guarda il costo sugli esagoni evidenziati: salire si paga.</p>`,g:"Sali sulla piattaforma a quota 1 segnata in giallo",cfg:{mode:"move",rows:[".......","...11..","..112..","...12..","......."],u:[{l:"G",s:"a",at:[1,2]}],goal:[3,2]}},
 {k:"t",h:"Saltare",x:`<p>Se inizi un movimento su terreno elevato, la tua quota di partenza vale per tutto il movimento: puoi <b>saltare</b> fessure e passare sopra nemici più in basso. Paghi extra solo se sali oltre la quota di partenza. <b>Dal suolo non si salta.</b></p>`},
 {k:"q",q:"Sei a quota 2 e ti muovi verso un esagono a quota 2 passando sopra un nemico a quota 0. Puoi?",o:["Sì, salti","No, i nemici bloccano sempre"],a:0,x:"Partendo in alto salti sopra i nemici più in basso."},
-{k:"t",h:"Quota e Precisione",x:`<p>Attaccare un bersaglio <b>più in basso</b>: <b>+1 Precisione</b>. Più in alto: <b>−1</b>.</p><p>La Precisione si somma a ogni dado, <b>tranne 1, 9 e 10</b>: un <b>1 manca sempre</b>, e la Precisione non crea critici.</p>`},
+{k:"t",h:"Quota e Precisione",x:`<p>Attaccare un bersaglio <b>più in basso</b>: <b>+1 Precisione</b> (<i>Accuracy</i>). Più in alto: <b>−1</b>.</p><p>La Precisione si somma a ogni dado, <b>tranne 1, 9 e 10</b>: un <b>1 manca sempre</b>, e la Precisione non crea critici.</p>`},
 {k:"do",w:"dice",x:`<p>Spari da un'altura: <b>+1 Precisione</b>. Ogni dado vale 1 in più (ma 1, 9 e 10 restano quello che sono).</p>`,g:"Seleziona i dadi che colpiscono, poi conferma",cfg:{roll:[3,8,1,2,9,5],acc:1}},
 {k:"q",q:"Con +1 Precisione tiri un 8. È un critico?",o:["Sì, diventa 9","No: colpisce, ma non è critico"],a:1,x:"Serve un 9 o 10 naturale."}]},
 
@@ -437,9 +437,9 @@ const M=[
 {k:"q",q:"Con un AoE puoi escludere un nemico che sta nell'area?",o:["Sì, scegli tu","No, sono tutti bersagli"],a:1,x:"Tutti i nemici nell'area e in linea di vista vengono colpiti."}]},
 
 {id:"defeat",s:1,t:"Riparazioni",sub:"Scudi e unità sconfitte",steps:[
-{k:"t",h:"Scudi",x:`<p>Ogni <b>Scudo</b> attivo del bersaglio blocca 1 danno. Gli effetti critici si applicano <b>anche se gli Scudi bloccano tutto</b>.</p>`},
+{k:"t",h:"Scudi",x:`<p>Ogni <b>Scudo</b> (<i>Shield</i>) attivo del bersaglio blocca 1 danno. Gli effetti critici si applicano <b>anche se gli Scudi bloccano tutto</b>.</p>`},
 {k:"q",q:"Fai 4 colpi (uno è critico). Il bersaglio ha 1 Scudo attivo. Risultato?",o:["4 danni","3 danni, e l'effetto critico si applica","3 danni, ma niente effetto critico"],a:1,x:"Lo Scudo blocca 1 danno; il critico scatta comunque."},
-{k:"t",h:"Ritorno in hangar",x:`<p>Un'unità sconfitta:</p><ul><li>torna nella <b>Riserva</b>, dove non può essere attaccata né ricevere stati;</li><li>recupera tutti i PF e <b>perde gli stati</b>;</li><li><b>tiene Energia e Upgrade</b>;</li><li>alla prossima attivazione si <b>rischiera</b> dalla Base o dal Carrier.</li></ul><p>Se cade durante la propria attivazione, questa finisce subito.</p>`},
+{k:"t",h:"Ritorno in hangar",x:`<p>Un'unità sconfitta:</p><ul><li>torna nella <b>Riserva</b>, dove non può essere attaccata né ricevere stati;</li><li>recupera tutti i HP e <b>perde gli stati</b>;</li><li><b>tiene Energia e Upgrade</b>;</li><li>alla prossima attivazione si <b>rischiera</b> dalla Base o dal Carrier.</li></ul><p>Se cade durante la propria attivazione, questa finisce subito.</p>`},
 {k:"q",q:"Cosa NON perde un'unità sconfitta?",o:["Gli stati","Energia e Upgrade","Il posto sul tabellone"],a:1,x:"Energia e Upgrade restano sulla carta."}]},
 
 {id:"abil2",s:1,t:"Contrattacco",sub:"Abilità avanzate e sequenza d'attacco",steps:[
@@ -502,9 +502,9 @@ const M=[
 {k:"q",q:"Hai catturato un Obiettivo e ti allontani. Lo perdi?",o:["Sì, subito","No, finché l'avversario non vince una contesa"],a:1,x:"Il controllo resta finché l'avversario non lo vince."},
 {k:"t",h:"Obiettivi trasportabili",x:`<p>Alcuni si raccolgono terminando il movimento sopra, come gli Upgrade. <b>Cadono</b> sull'esagono se l'unità fa Dash, subisce Push o Pull, o viene sconfitta.</p>`},
 {k:"q",q:"Porti un Obiettivo e fai Dash. Cosa succede?",o:["Lo porti con te","Cade sull'esagono da cui parti"],a:1,x:"Il Dash fa cadere l'Obiettivo trasportato."},
-{k:"t",h:"Guarnigioni in campo",x:`<p>Le Guarnigioni hanno 1 PF. Bloccano movimento e linea di vista e causano <b>Ingaggio</b> come le unità, ma non contano come "unità" per le abilità e non ricevono stati.</p>`},
+{k:"t",h:"Guarnigioni in campo",x:`<p>Le Guarnigioni hanno 1 HP. Bloccano movimento e linea di vista e causano <b>Ingaggio</b> come le unità, ma non contano come "unità" per le abilità e non ricevono stati.</p>`},
 {k:"q",q:"Sei adiacente a una Guarnigione nemica alla stessa quota. Sei Ingaggiato?",o:["Sì","No, le Guarnigioni non contano"],a:0,x:"Le Guarnigioni causano Ingaggio come le unità."},
-{k:"t",h:"Parità",x:`<p>Se a fine partita i PV sono pari, vince <b>l'ultimo giocatore ad aver agito</b>.</p>`},
+{k:"t",h:"Parità",x:`<p>Se a fine partita i VP sono pari, vince <b>l'ultimo giocatore ad aver agito</b>.</p>`},
 {k:"t",h:"Addestramento concluso",x:`<p>Hai completato l'accademia, pilota. Ogni scenario aggiunge le sue regole: <b>leggilo sempre per intero</b> prima di schierarti. Buona caccia.</p>`}]}
 ];
 
@@ -720,11 +720,11 @@ if(got===P.length){L.className="log good";L.textContent="Sequenza completa!";cb(
 else{b.classList.add("ko");L.className="log bad";L.textContent="Non ancora: pensa a cosa viene prima.";cb(false);setTimeout(()=>b.classList.remove("ko"),600)}})};
 
 /* --- carta unità d'esempio --- */
-W.card=(el,cfg,cb)=>{const N={no:"numero della carta",nm:"nome e titolo distintivo",tl:"valore Timeline iniziale (TL)",hp:"punti ferita (PF)",vp:"valore in punti vittoria (PV)",tr:"tratti",wp:"armi",ab:"abilità"};
-const ASK={tl:"il valore Timeline iniziale",hp:"i punti ferita",vp:"quanti PV regala all'avversario",tr:"i tratti (pilota e fazione)",wp:"le armi",no:"il numero della carta"};
+W.card=(el,cfg,cb)=>{const N={no:"numero della carta",nm:"nome e titolo distintivo",tl:"valore Timeline iniziale (TL)",hp:"punti ferita (HP)",vp:"valore in punti vittoria (VP)",tr:"tratti",wp:"armi",ab:"abilità"};
+const ASK={tl:"il valore Timeline iniziale",hp:"i punti ferita",vp:"quanti VP regala all'avversario",tr:"i tratti (pilota e fazione)",wp:"le armi",no:"il numero della carta"};
 let i=0;
 el.innerHTML=`<div class="box"><div class="hd" id="cAsk"></div><div class="chk">${cfg.seq.map(k=>`<span data-k="${k}">${N[k]}</span>`).join("")}</div>
-<div class="ucard"><div class="top3"><button data-z="nm">RGX-00 Trainer<small>"Allievo dell'Accademia"</small></button><button data-z="tl">2<small>TL</small></button><button data-z="hp">6<small>PF</small></button><button data-z="vp">3<small>PV</small></button></div>
+<div class="ucard"><div class="top3"><button data-z="nm">RGX-00 Trainer<small>"Allievo dell'Accademia"</small></button><button data-z="tl">2<small>TL</small></button><button data-z="hp">6<small>HP</small></button><button data-z="vp">3<small>VP</small></button></div>
 <div class="art">illustrazione dell'unità</div>
 <button data-z="tr">Pilota: Allievo · Fazione: Accademia</button>
 <button data-z="wp" class="wpn"><b>Fucile d'addestramento</b> · TL 2 · Gittata 3 · Forza 3 · Critico: Slow<br><b>Sciabola</b> · TL 3 · Gittata 1 · Forza 4 · Critico: Push 1</button>
