@@ -2,13 +2,14 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Accademia Piloti – guida non ufficiale a Gundam Assemble</title>
 <meta name="claude:search" content="Tutorial interattivo in italiano sulle regole del gioco di miniature Gundam Assemble, strutturato come il tutorial di un videogioco: un istruttore spiega una regola alla volta, ogni regola è seguita da una domanda o da una prova pratica su una plancia a esagoni (movimento, ingaggio, quota, linea di vista, bersagli), sul tracciato Timeline e sui dadi d'attacco. Campagna a missioni con XP, gradi e stelle.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f4fbf">
 <meta name="description" content="Fan tool gratuito e non ufficiale: impara le regole di Gundam Assemble passo passo, come nel tutorial di un videogioco.">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Accademia Piloti">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -42,7 +43,11 @@ select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;padding:0 
 
 <style>
 .top{background:var(--hdr);color:#fff}
-.top .band{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;padding-block:18px}
+.top .band{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;padding-block:calc(18px + env(safe-area-inset-top)) 18px}
+/* striscia fissa sotto la barra di stato del telefono (ora, batteria): stesso colore di ciò che c'è in cima, niente stacco */
+.sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--hdr);z-index:50;pointer-events:none}
+html.lesson .sbar{background:var(--bg)}
+html.lesson .mis{padding-top:calc(clamp(20px,3vw,40px) + env(safe-area-inset-top))}
 .top h1{font-size:clamp(24px,3.4vw,36px)}
 .top h1 span{color:var(--yel)}
 .top p{margin:4px 0 0;opacity:.85}
@@ -59,6 +64,7 @@ select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;padding:0 
 .xp{flex:1}.xp b{font-family:"Chakra Petch"}.bar{height:10px;background:rgba(255,255,255,.25);border-radius:5px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--yel);width:0;transition:width .6s}
 </style>
+<div class="sbar" aria-hidden="true"></div>
 <header class="top"><div class="band">
   <div><h1>Accademia Piloti <span>guida a Gundam Assemble</span></h1><p>Il Core Rulebook v1.0 come il tutorial di un videogioco · fan tool non ufficiale</p></div>
   <div class="pilot"><div class="badge" id="rkIcon">1</div><div class="xp"><b id="rkName">Recluta</b> · <span id="xpTxt">0 XP</span><div class="bar"><i id="xpBar"></i></div><small id="xpNext"></small></div><button class="thm" id="thm" role="switch" aria-checked="false" aria-label="Tema scuro"><span class="tr"><span class="kn"><svg class="ic sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><g stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg><svg class="ic moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg></span></span></button></div>
