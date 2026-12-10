@@ -33,6 +33,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>try{const t=localStorage.getItem("ga-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 
@@ -44,12 +45,20 @@ select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;padding:0 
 .top p{margin:4px 0 0;opacity:.85}
 .pilot{display:flex;gap:14px;align-items:center;min-width:260px;flex:0 1 380px}
 .badge{width:52px;height:58px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--red);display:grid;place-items:center;font:700 20px "Chakra Petch";flex:none}
+.thm{flex:none;background:none;border:0;padding:6px;min-height:44px;display:grid;place-items:center;border-radius:22px}
+.thm .tr{position:relative;width:56px;height:32px;border-radius:16px;background:rgba(255,255,255,.32);transition:background .25s}
+.thm .kn{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);display:grid;place-items:center;transition:transform .25s cubic-bezier(.3,.7,.4,1.2),background .25s}
+.thm .ic{position:absolute;width:16px;height:16px;transition:opacity .2s,transform .25s}
+.thm .sun{fill:#f5a800;stroke:#f5a800}.thm .moon{fill:#e8edf7;opacity:0;transform:rotate(-40deg)}
+.thm[aria-checked=true] .tr{background:#0b1220}
+.thm[aria-checked=true] .kn{transform:translateX(24px);background:#2a3a63}
+.thm[aria-checked=true] .sun{opacity:0;transform:rotate(60deg)}.thm[aria-checked=true] .moon{opacity:1;transform:none}
 .xp{flex:1}.xp b{font-family:"Chakra Petch"}.bar{height:10px;background:rgba(255,255,255,.25);border-radius:5px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--yel);width:0;transition:width .6s}
 </style>
 <header class="top"><div class="band">
   <div><h1>Accademia Piloti <span>guida a Gundam Assemble</span></h1><p>Le regole del Core Rulebook v1.0, spiegate missione per missione · fan tool non ufficiale</p></div>
-  <div class="pilot"><div class="badge" id="rkIcon">1</div><div class="xp"><b id="rkName">Recluta</b> · <span id="xpTxt">0 XP</span><div class="bar"><i id="xpBar"></i></div><small id="xpNext"></small></div></div>
+  <div class="pilot"><div class="badge" id="rkIcon">1</div><div class="xp"><b id="rkName">Recluta</b> · <span id="xpTxt">0 XP</span><div class="bar"><i id="xpBar"></i></div><small id="xpNext"></small></div><button class="thm" id="thm" role="switch" aria-checked="false" aria-label="Tema scuro"><span class="tr"><span class="kn"><svg class="ic sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><g stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg><svg class="ic moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg></span></span></button></div>
 </div></header>
 
 <style>
@@ -300,6 +309,10 @@ function simSEQ(){const el=$("simSEQ");const P=["Dichiari l'attacco","Scegli l'a
 let got=0;const sh=P.map((p,i)=>[p,i]).sort(()=>Math.random()-.5);
 el.innerHTML=`<div class="hd">Sequenza d'attacco</div><ol class="done-list" id="sqD"></ol><div class="steps">${sh.map(([p,i])=>`<button data-i="${i}">${p}</button>`).join("")}</div><div class="log" id="sqL"></div>`;
 el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{if(+b.dataset.i===got){got++;b.remove();$("sqD").insertAdjacentHTML("beforeend",`<li>${P[+b.dataset.i]}</li>`);$("sqL").textContent=got===P.length?"Perfetto, sequenza completa!":"Giusto, continua."}else{b.classList.add("ko");$("sqL").textContent="Non ancora: pensa a cosa viene prima.";setTimeout(()=>b.classList.remove("ko"),600)}});}
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+const thmLbl=()=>{$("thm").setAttribute("aria-checked",isDark());$("thm").title=isDark()?"Passa al tema chiaro":"Passa al tema scuro";const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=isDark()?"#0b1220":"#1f4fbf"};
+$("thm").onclick=()=>{const t=isDark()?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("ga-theme",t)}catch(e){}thmLbl()};
+thmLbl();
 map();
 }
 if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
