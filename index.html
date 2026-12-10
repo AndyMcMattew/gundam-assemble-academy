@@ -282,6 +282,27 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 16px 30px
     <div><b>Punti vittoria</b>Unità: suo valore · Guarnigione nemica: 2 · Rescue: 2 · Obiettivi e scenario a fine Fase.</div>
   </div>
 </section>
+<style>
+/* ===== invito a installare l'app (solo nel browser) ===== */
+.inst{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;width:min(94vw,460px);transform:translate(-50%,140%);transition:transform .45s cubic-bezier(.2,1.2,.4,1);background:var(--panel);border:1px solid var(--line);border-top:4px solid #d7263d;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.28);padding:16px 16px 14px}
+.inst.on{transform:translate(-50%,0)}
+.inst .ih{display:flex;gap:12px;align-items:center}
+.inst .ih svg{width:46px;height:46px;flex:none}
+.inst h3{font-size:18px}.inst p{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.inst ol{margin:10px 0 0;padding-left:22px;font-size:15px}.inst li{margin:4px 0}
+.inst .shr{display:inline-block;width:20px;height:20px;vertical-align:-4px;color:var(--blue)}
+.inst .row{justify-content:flex-end;margin:12px 0 0}
+.inst small{display:block;margin-top:8px;color:var(--mute);font-size:13px}
+.inst .x{position:absolute;top:6px;right:6px;min-height:36px;width:36px;padding:0;background:none;border:0;color:var(--mute);font-size:22px;line-height:1}
+@media (prefers-reduced-motion:reduce){.inst{transition:none}}
+</style>
+<div class="inst" id="inst" role="dialog" aria-labelledby="instT" aria-hidden="true">
+  <button class="x" id="instX" aria-label="Chiudi">×</button>
+  <div class="ih"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1f4fbf"/><path d="M50 10 85 30v40L50 90 15 70V30z" fill="#d7263d"/><path d="M14 24 44 47 50 43 56 47 86 24 59 60 50 68 41 60z" fill="#f5c400" transform="translate(0,6)"/></svg>
+  <div><h3 id="instT">Installa l'app</h3><p>Aggiungi Accademia Piloti alla schermata Home: si apre a tutto schermo e funziona anche offline.</p></div></div>
+  <div id="instBody"></div>
+  <div class="row"><button class="ghost" id="instLater">Non ora</button><button id="instGo">Installa</button></div>
+</div>
 <footer>Fan tool gratuito e non ufficiale, non affiliato né approvato da Bandai Namco, Sunrise o dall'editore del gioco. Gundam e i nomi correlati sono marchi dei rispettivi proprietari. Le unità e le carte delle prove sono d'esempio, non dati ufficiali. Riassunto basato sulla guida rapida (Quick-Start Guide) del sito ufficiale e sul GUNDAM ASSEMBLE Official Core Rulebook v1.0 (28 agosto 2026): in caso di dubbio vale il manuale ufficiale.</footer>
 
 <script>
@@ -754,6 +775,22 @@ thmLbl();
 map();
 window.__GA={M,mkBoard,judge,costs,moveBudget,dist};
 }
+/* Invito a installare: solo nel browser, mai nell'app già installata. Android/desktop: prompt nativo; iPhone/iPad: istruzioni. */
+{const SH=`<svg class="shr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Condividi"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`;
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let later=0;try{later=+localStorage.getItem("ga-inst-later")||0}catch(e){}
+const snoozed=Date.now()-later<7*864e5;
+let deferred=null;const el=document.getElementById("inst");
+const show=()=>{if(standalone||snoozed||el.classList.contains("on"))return;
+const tryShow=()=>{if(document.getElementById("intro")||document.documentElement.classList.contains("lesson")){setTimeout(tryShow,2000);return}el.classList.add("on");el.setAttribute("aria-hidden","false")};setTimeout(tryShow,2500)};
+const hide=(snooze)=>{el.classList.remove("on");el.setAttribute("aria-hidden","true");if(snooze)try{localStorage.setItem("ga-inst-later",Date.now())}catch(e){}};
+document.getElementById("instX").onclick=()=>hide(true);
+document.getElementById("instLater").onclick=()=>hide(true);
+if(ios){document.getElementById("instBody").innerHTML=`<ol><li>Tocca ${SH} <b>Condividi</b> nella barra del browser.</li><li>Scorri e scegli <b>Aggiungi alla schermata Home</b>.</li><li>Conferma con <b>Aggiungi</b>.</li></ol><small>I progressi fatti qui nel browser non passano all'app installata.</small>`;
+const g=document.getElementById("instGo");g.textContent="Ho capito";g.onclick=()=>hide(true);show()}
+else{addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;document.getElementById("instGo").onclick=async()=>{hide(false);deferred.prompt();try{const r=await deferred.userChoice;if(r.outcome!=="accepted")hide(true)}catch(err){}deferred=null};show()})}
+addEventListener("appinstalled",()=>hide(false));}
 if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
 </body>
