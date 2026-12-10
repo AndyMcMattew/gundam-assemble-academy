@@ -99,6 +99,13 @@ select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;padding:0 
 
 <style>
 .mis{display:none}.mis.on{display:block}
+.mstat{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:900px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:16px}
+.mstat .badge{width:40px;height:45px;font-size:16px;color:#fff}
+.mstat .rk{flex:1 1 180px}.mstat .rk b{font-family:"Chakra Petch"}.mstat .rk span{color:var(--mute);font-size:14px}
+.mstat .rk .bar{background:var(--line);height:8px;margin-top:5px}
+.mstat .chips{display:flex;flex-wrap:wrap;gap:6px}
+.mstat .chips span{font:600 13px "Chakra Petch";border:1px solid var(--line);border-radius:14px;padding:3px 10px;white-space:nowrap}
+.mstat .chips .sx{border-color:color-mix(in srgb,var(--yel) 60%,var(--line))}.mstat .chips .sx i{font-style:normal;color:#d9a800}
 .mhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;max-width:900px}
 .mhead h2{font-size:clamp(22px,3vw,32px)}.mhead .tag{font:600 14px Barlow;color:var(--red)}
 .prog{display:flex;align-items:center;gap:12px;max-width:900px;margin-bottom:14px}
@@ -135,6 +142,7 @@ select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;padding:0 
 @media (max-width:560px){.ava{width:44px;height:50px}.ava svg{width:26px}.goal,.work{margin-left:0}}
 </style>
 <section class="band mis" id="mis">
+  <div class="mstat" id="mstat" aria-label="Riepilogo dei progressi"></div>
   <div class="mhead"><div><div class="tag" id="mTag"></div><h2 id="mTitle"></h2></div><button class="ghost" id="back">← Mappa</button></div>
   <div class="prog"><div class="segs" id="segs"></div><small id="pTxt"></small></div>
   <div class="stage" id="stage" aria-live="polite"></div>
@@ -443,7 +451,9 @@ const isDone=i=>M[i].id in st.done;
 const xp=()=>Object.keys(st.done).length*XPM;
 function hud(){const x=xp();let r=0;RANKS.forEach((k,i)=>{if(x>=k[0])r=i});const nx=RANKS[r+1];
 $("rkName").textContent=RANKS[r][1];$("rkIcon").textContent=r+1;$("xpTxt").textContent=x+" XP";
-$("xpBar").style.width=(nx?(x-RANKS[r][0])/(nx[0]-RANKS[r][0])*100:100)+"%";$("xpNext").textContent=nx?`Prossimo grado: ${nx[1]} a ${nx[0]} XP`:"Grado massimo raggiunto";}
+$("xpBar").style.width=(nx?(x-RANKS[r][0])/(nx[0]-RANKS[r][0])*100:100)+"%";$("xpNext").textContent=nx?`Prossimo grado: ${nx[1]} a ${nx[0]} XP`:"Grado massimo raggiunto";
+const nd=Object.keys(st.done).length,stars=Object.values(st.done).filter(v=>v===1).length,sec=M[cur]?M[cur].s:0,ms=M.filter(m=>m.s===sec),sd=ms.filter(m=>m.id in st.done).length;
+$("mstat").innerHTML=`<div class="badge">${r+1}</div><div class="rk"><b>${RANKS[r][1]}</b> · ${x} XP <span>${nx?`· ${nx[1]} a ${nx[0]}`:"· grado massimo"}</span><div class="bar"><i style="width:${$("xpBar").style.width}"></i></div></div><div class="chips"><span>Missioni ${nd}/${M.length}</span><span>${S[sec].n.split(" · ")[1]} ${sd}/${ms.length}</span><span class="sx" title="Missioni senza errori"><i>★</i> ${stars}</span></div>`;}
 const open=i=>st.all||i===0||isDone(i-1)||isDone(i);
 const nextIdx=()=>M.findIndex((m,i)=>!isDone(i)&&open(i));
 function map(){const nI=nextIdx();
@@ -465,7 +475,7 @@ document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault
 /* ================= MOTORE DELLA MISSIONE ================= */
 let cur=0,step=0,passed=new Set(),miss=0;
 const AVA=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c0-5 3.6-9 8-9s8 4 8 9v3l-3 3H7l-3-3z"/><path d="M7 11h10l-1.5 3h-7z" fill="#f5c400" stroke="#f5c400"/><path d="M12 4v4"/></svg>`;
-function go(i){cur=i;step=0;passed=new Set();miss=0;document.documentElement.classList.add("lesson");bar();$("map").style.display="none";$("ref").style.display="none";$("mis").classList.add("on");render();window.scrollTo(0,0)}
+function go(i){cur=i;step=0;passed=new Set();miss=0;document.documentElement.classList.add("lesson");bar();$("map").style.display="none";$("ref").style.display="none";$("mis").classList.add("on");hud();render();window.scrollTo(0,0)}
 function home(){document.documentElement.classList.remove("lesson");bar();$("mis").classList.remove("on");$("map").style.display="";$("ref").style.display="";map();window.scrollTo(0,0)}
 const gated=s=>s.k==="q"||s.k==="do";
 function render(){const m=M[cur],n=m.steps.length,s=m.steps[step];
