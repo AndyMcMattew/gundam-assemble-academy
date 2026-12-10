@@ -97,11 +97,6 @@ if(document.documentElement.classList.contains("nointro"))el.remove();else{el.ad
 .sbar{position:fixed;top:0;left:0;right:0;height:calc(12px + env(safe-area-inset-top));background:var(--hdr);z-index:50;pointer-events:none}
 html.lesson .sbar{background:var(--bg)}
 html.lesson .mis{padding-top:calc(clamp(20px,3vw,40px) + env(safe-area-inset-top))}
-/* App installata su iPhone: iOS sfoca circa 40px sotto la barra di stato. Abbasso i contenuti di 44px
-   così titolo e testi partono sotto la zona sfocata; lo sfondo (blu o pagina) resta fino in cima. */
-@media (display-mode:standalone){
-.top .band{padding-top:calc(62px + env(safe-area-inset-top))}
-html.lesson .mis{padding-top:calc(clamp(20px,3vw,40px) + 44px + env(safe-area-inset-top))}}
 .brand{display:flex;gap:14px;align-items:center}.brand .logo{width:clamp(48px,9vw,64px);height:auto;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
 .top h1{font-size:clamp(24px,3.4vw,36px)}
 .top h1 span{color:var(--yel)}
