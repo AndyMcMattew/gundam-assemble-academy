@@ -225,7 +225,7 @@ html.lesson .mis{padding-top:calc(clamp(20px,3vw,40px) + env(safe-area-inset-top
 .brd .un.miss circle,.brd .un.miss rect{stroke:#111;stroke-dasharray:3 3}
 .brd .it{fill:var(--yel);stroke:#111;stroke-width:1}
 .brd .itx{font:700 10px "Chakra Petch";fill:#111;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.brd .los{stroke:var(--yel);stroke-width:3;stroke-linecap:round;pointer-events:none}.brd .los.no{stroke:#d7263d;stroke-dasharray:5 5}
+.brd .trail{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.6;pointer-events:none}.brd .los{stroke:var(--yel);stroke-width:3;stroke-linecap:round;pointer-events:none}.brd .los.no{stroke:#d7263d;stroke-dasharray:5 5}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px;justify-content:center}
 .leg span{display:inline-flex;align-items:center;gap:5px}.leg i{width:14px;height:14px;border-radius:3px;border:1px solid var(--line);display:inline-block}
 /* timeline */
@@ -409,7 +409,7 @@ const M=[
 {k:"t",h:"Fermarsi",x:`<p>Puoi fermarti su qualsiasi esagono entro la tua distanza. Ma quando ti fermi e fai un'altra azione, <b>non puoi riprendere</b> il movimento.</p>`},
 {k:"q",q:"Fai 2 esagoni di Advance, attacchi, poi vuoi fare il terzo esagono. Puoi?",o:["Sì, l'Advance arriva a 3","No, dopo un'altra azione non riprendi a muoverti"],a:1,x:"Finisci il movimento prima di fare altro."},
 {k:"t",h:"Un'unità per esagono",x:`<p>In ogni esagono può stare <b>una sola unità</b>. Muovendoti puoi <b>attraversare gli alleati</b>, ma non i nemici: devi girarci intorno.</p>`},
-{k:"do",w:"board",x:`<p>Il muro scuro è <b>terreno invalicabile</b>. Ci sono due varchi: uno con un tuo alleato (<b>A</b>), uno con un nemico (<b>Z</b>).</p>`,g:"Passa dal varco giusto e raggiungi l'esagono giallo",cfg:{mode:"move",rows:["...x...",".......","...x...",".......","...x..."],u:[{l:"G",s:"a",at:[2,2]},{l:"A",s:"a",at:[3,1]},{l:"Z",s:"e",at:[3,3]}],goal:[4,2]}}]},
+{k:"do",w:"board",x:`<p>Il muro scuro è <b>terreno invalicabile</b>. Ci sono due varchi: uno con un tuo alleato (<b>A</b>), uno con un nemico (<b>Z</b>).</p>`,g:"Tocca un esagono alla volta: passa dal varco giusto e raggiungi l'esagono giallo",cfg:{mode:"move",path:true,rows:["...x...",".......","...x...",".......","...x..."],u:[{l:"G",s:"a",at:[2,2]},{l:"A",s:"a",at:[3,1]},{l:"Z",s:"e",at:[3,3]}],goal:[4,2]}}]},
 
 {id:"atk",s:0,t:"Fuoco!",sub:"Attaccare",steps:[
 {k:"t",h:"Come si attacca",x:`<ol><li>Scegli un'<b>arma</b> della carta unità.</li><li>Avanza il gettone Timeline del suo <b>costo TL</b>.</li><li>Scegli un <b>bersaglio in gittata</b>.</li><li>Tira tanti dadi quanta è la <b>Forza</b> (<i>Strength</i>) dell'arma.</li><li>Infliggi i danni.</li></ol>`},
@@ -666,8 +666,9 @@ const E=engagedWith(B,units,me);if(E.length&&!E.includes(tg))return{ok:false,why
 if(d>=2){const L=los(B,units,me,tg);if(!L.ok)return{ok:false,why:"niente linea di vista: "+L.why,los:false}}
 return{ok:true,los:d>=2}}
 W.board=(el,cfg,cb)=>{const B=mkBoard(cfg);const Sz=30,w=Sz*SQ;
-let units,me,items,found,moved,lastLine;
-const reset=()=>{units=cfg.u.map(u=>({...u,at:[...u.at]}));me=units[0];items=(cfg.it||[]).map(i=>({...i}));found=new Set();moved=false;lastLine=null};reset();
+let units,me,items,found,moved,lastLine,trail,spent,sb;
+const reset=()=>{units=cfg.u.map(u=>({...u,at:[...u.at]}));me=units[0];items=(cfg.it||[]).map(i=>({...i}));found=new Set();moved=false;lastLine=null;trail=[[...me.at]];spent=0;sb=cfg.mode==="move"?moveBudget(B,units,me):null};reset();
+const stepCost=(a,b)=>1+Math.max(0,B.T(...b).el-B.T(...a).el);
 const px=([c,r])=>[w*(c+.5*(r&1))+w/2+4,Sz*1.5*r+Sz+4];
 const poly=([x,y],s=Sz)=>Array.from({length:6},(_,i)=>{const a=Math.PI/180*(60*i-30);return`${(x+s*Math.cos(a)).toFixed(1)},${(y+s*Math.sin(a)).toFixed(1)}`}).join(" ");
 const VW=w*B.C+w/2+8,VH=Sz*1.5*(B.R-1)+Sz*2+8;
@@ -680,7 +681,8 @@ if(has("x"))l.push(`<span><i style="background:var(--gx)"></i>invalicabile</span
 if(items.length)l.push(`<span><i style="background:var(--yel)"></i>Upgrade</span>`);
 return l.join("")};
 function draw(){let reach={},bud=null;
-if(cfg.mode==="move"&&!moved){bud=moveBudget(B,units,me);const {D,occ}=costs(B,units,me);for(const k in D){const [c,r]=k.split(",").map(Number);if(D[k]<=bud.b&&!occ[k]&&!eq([c,r],me.at)&&B.T(c,r).ty!=="x")reach[k]=D[k]}}
+if(cfg.path&&!moved){bud=sb;const left=sb.b-spent;for(const n of B.nb(me.at)){const t=B.T(...n),o=units.find(u=>u!==me&&eq(u.at,n));if(t.ty==="x"||(o&&o.s!==me.s)||eq(n,trail[0]))continue;const c=stepCost(me.at,n);if(c<=left)reach[key(n)]=spent+c}}
+else if(cfg.mode==="move"&&!moved){bud=moveBudget(B,units,me);const {D,occ}=costs(B,units,me);for(const k in D){const [c,r]=k.split(",").map(Number);if(D[k]<=bud.b&&!occ[k]&&!eq([c,r],me.at)&&B.T(c,r).ty!=="x")reach[k]=D[k]}}
 let s=`<svg class="brd" viewBox="0 0 ${VW.toFixed(0)} ${VH.toFixed(0)}" role="group" aria-label="Plancia a esagoni">`;
 for(let r=0;r<B.R;r++)for(let c=0;c<B.C;c++){const t=B.T(c,r),p=px([c,r]),k=key([c,r]);const cls=t.ty==="g"?"t"+t.el:"t"+t.ty;
 const lab=`Esagono colonna ${c+1}, riga ${r+1}${t.el?`, quota ${t.el}`:""}${t.ty==="w"?", acqua":t.ty==="x"?", invalicabile":""}${reach[k]!==undefined?`, raggiungibile con ${reach[k]}`:""}`;
@@ -690,12 +692,13 @@ if(reach[k]!==undefined)s+=`<text class="cost" x="${p[0]}" y="${p[1]+Sz*.68}">${
 s+=`</g>`}
 if(cfg.goal&&!(moved&&eq(me.at,cfg.goal))){const p=px(cfg.goal);s+=`<polygon class="goalr" points="${poly(p,Sz-5)}"/>`}
 items.forEach(i=>{const p=px(i.at);s+=`<rect class="it" x="${p[0]+Sz*.18}" y="${p[1]-Sz*.62}" width="16" height="16" rx="3"/><text class="itx" x="${p[0]+Sz*.18+8}" y="${p[1]-Sz*.62+8}">${i.l}</text>`});
+if(cfg.path&&trail.length>1)s+=`<polyline class="trail" points="${trail.map(h=>px(h).map(v=>v.toFixed(1)).join(",")).join(" ")}"/>`;
 if(lastLine){const a=px(lastLine[0]),b=px(lastLine[1]);s+=`<line class="los ${lastLine[2]?"":"no"}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}
-units.forEach(u=>{const p=px(u.at);const st=cfg.mode==="target"&&u.s==="e"&&found.has(u.l)?"hit":"";
+[...units.filter(u=>u!==me),me].forEach(u=>{const p=px(u.at);const st=cfg.mode==="target"&&u.s==="e"&&found.has(u.l)?"hit":"";
 s+=`<g class="un ${u.s} ${u===me?"me":""} ${st}" data-u="${u.l}" style="cursor:${u.s==="e"&&cfg.mode==="target"?"pointer":"default"}">`+
 (u.gar?`<rect x="${p[0]-13}" y="${p[1]-13}" width="26" height="26" rx="4"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="${Sz*.52}"/>`)+`<text x="${p[0]}" y="${p[1]}">${u.l}</text></g>`});
 s+=`</svg>`;
-const info=cfg.mode==="move"?(moved?"":`Movimento disponibile: <b>${bud.b}</b>${bud.why.length?` (3 ${bud.why.join(" ")})`:""}`):
+const info=cfg.path?`Movimento: <b>${spent}</b> / ${sb.b}`:cfg.mode==="move"?(moved?"":`Movimento disponibile: <b>${bud.b}</b>${bud.why.length?` (3 ${bud.why.join(" ")})`:""}`):
 `Arma: gittata <b>${cfg.rg}</b> · trovati ${found.size}/${validCount()}`;
 el.querySelector(".bwrap").innerHTML=s;el.querySelector(".binfo").innerHTML=info;el.querySelector(".leg").innerHTML=legend();
 el.querySelectorAll(".hx").forEach(g=>{g.onclick=()=>clickHex([+g.dataset.c,+g.dataset.r]);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();clickHex([+g.dataset.c,+g.dataset.r])}}});
@@ -704,6 +707,7 @@ const validCount=()=>units.filter(u=>u.s==="e"&&judge(B,units,me,u,cfg.rg).ok).l
 const say=(t,c)=>{const l=el.querySelector(".log");l.className="log "+(c||"");l.innerHTML=t};
 function clickHex(h){if(cfg.mode==="target"){const u=units.find(x=>eq(x.at,h)&&x.s==="e");if(u)shoot(u);else say("Tocca un nemico (cerchio rosso).");return}
 if(moved){say("Premi <b>Ricomincia</b> per riprovare.");return}
+if(cfg.path)return stepHex(h);
 if(eq(h,me.at)){say("Se ti muovi, non puoi finire nell'esagono di partenza.","bad");return}
 const t=B.T(...h);if(t.ty==="x"){say("Terreno invalicabile: non puoi entrarci né fermarti lì.","bad");cb(false);return}
 const o=units.find(u=>eq(u.at,h));if(o){say(o.s===me.s?"C'è un alleato: puoi attraversarlo, ma non fermarti sul suo esagono.":"C'è un nemico: non puoi entrare nel suo esagono.","bad");cb(false);return}
@@ -714,6 +718,18 @@ me.at=[...h];moved=true;
 const it=items.findIndex(i=>eq(i.at,h));let pick="";if(it>=0){pick=` Hai raccolto <b>${items[it].l==="S"?"lo Scudo":"l'Upgrade "+items[it].l}</b>: finisce sulla carta dell'unità.`;items.splice(it,1)}
 if(cfg.goal&&eq(h,cfg.goal)){say(`Obiettivo raggiunto con ${need} di movimento.${pick}`,"good");draw();cb(true)}
 else{say(`Ti sei mosso spendendo ${need}.${pick} L'obiettivo però era l'esagono giallo: premi <b>Ricomincia</b>.`,"bad");draw();cb(false)}}
+function stepHex(h){if(eq(h,me.at)){say(`Sei qui. Tocca un esagono <b>accanto</b> a ${me.l} per avanzare.`);return}
+if(dist(h,me.at)!==1){say(`Un esagono alla volta: tocca un esagono <b>accanto</b> a ${me.l}, così si vede da dove passi.`);return}
+const t=B.T(...h);if(t.ty==="x"){say("Terreno invalicabile: non puoi entrarci.","bad");cb(false);return}
+const o=units.find(u=>u!==me&&eq(u.at,h));if(o&&o.s!==me.s){say(`C'è il nemico ${o.l}: non puoi entrare nel suo esagono, il varco è chiuso.`,"bad");cb(false);return}
+if(eq(h,trail[0])){say("Non puoi tornare all'esagono di partenza.","bad");return}
+const c=stepCost(me.at,h);if(spent+c>sb.b){say(`Ti servirebbero ${spent+c} movimenti, ne hai ${sb.b}.`,"bad");cb(false);return}
+spent+=c;me.at=[...h];trail.push([...h]);const left=sb.b-spent;
+if(cfg.goal&&eq(h,cfg.goal)){moved=true;say(`Obiettivo raggiunto passando ${trail.slice(1,-1).map(x=>{const a=units.find(u=>u!==me&&eq(u.at,x));return a?"sopra "+a.l:null}).filter(Boolean).join(", ")||"per il varco"}: ${spent} di movimento.`,"good");draw();cb(true);return}
+if(o){if(left){say(`Stai passando sopra l'alleato <b>${o.l}</b>: si può, ma non puoi fermarti qui. Movimento rimasto: ${left}.`,"good");draw()}
+else{moved=true;say(`Movimento finito sull'esagono di ${o.l}: non puoi fermarti su un alleato. Premi <b>Ricomincia</b>.`,"bad");draw();cb(false)}return}
+if(!left){moved=true;say("Movimento finito prima dell'esagono giallo. Premi <b>Ricomincia</b>.","bad");draw();cb(false);return}
+say(`Movimento rimasto: <b>${left}</b>.`);draw()}
 function shoot(u){if(u.s!=="e")return;const j=judge(B,units,me,u,cfg.rg);const d=dist(me.at,u.at);
 lastLine=d>=2?[me.at,u.at,j.los!==false&&j.ok]:null;
 if(j.ok){found.add(u.l);const all=found.size===validCount();say(`${u.l}: bersaglio valido (${d} ${d===1?"esagono":"esagoni"}${d>=2?", linea di vista libera":", adiacente"}).${all?" Li hai trovati tutti!":""}`,"good");draw();if(all)cb(true)}
