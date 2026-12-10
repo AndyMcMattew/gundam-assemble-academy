@@ -1,6 +1,6 @@
 // Service worker: rende l'app utilizzabile offline.
 // Quando aggiorni index.html, cambia il numero di VERSION per far scaricare la nuova versione a tutti.
-const VERSION = "v10";
+const VERSION = "v11";
 const CACHE = "accademia-piloti-" + VERSION;
 const FILES = [
   "./",
