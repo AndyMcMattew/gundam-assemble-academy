@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accademia Piloti – guida non ufficiale a Gundam Assemble</title>
+<meta name="claude:search" content="Tutorial interattivo in italiano sulle regole del gioco di miniature Gundam Assemble, organizzato come una campagna di un videogioco con missioni da sbloccare. Ogni missione spiega una regola passo passo, include simulatori (Timeline, dadi d'attacco, movimento, sequenza d'attacco) e un quiz finale che assegna punti esperienza. Stile da HUD di cockpit mecha con mappa a esagoni.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4fbf">
+<meta name="description" content="Fan tool gratuito e non ufficiale: impara le regole di Gundam Assemble con missioni, simulatori e quiz.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Accademia Piloti">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: istruttore di accademia piloti, diretto e incoraggiante, come i tutorial di un videogame
+   IDEA: il briefing di missione su un HUD da cockpit, con la mappa della campagna a esagoni
+   PICTURE: mappa a esagoni con le missioni sbloccate, e simulatori che funzionano davvero
+   COLOUR and TYPE: tricolore Gundam: blu dominante, bianco, rosso d'accento, giallo per XP; Chakra Petch + Barlow
+   LAYOUT: barra pilota in alto, mappa a esagoni, poi il pannello missione a passi con quiz */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f6,#0b1220);--panel:light-dark(#ffffff,#131d33);--ink:light-dark(#111a2e,#e8edf7);--mute:light-dark(#55607a,#9aa6c0);--blue:light-dark(#1f4fbf,#4c7dff);--blueb:light-dark(#dce6fb,#1c2c55);--red:#d7263d;--yel:#f5c400;--ok:light-dark(#11804a,#3fd08a);--line:light-dark(#d5dbe7,#25324f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.hd{font-family:"Chakra Petch",sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:auto}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:2px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--blue)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff}
+.top .band{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;padding-block:18px}
+.top h1{font-size:clamp(24px,3.4vw,36px)}
+.top h1 span{color:var(--yel)}
+.top p{margin:4px 0 0;opacity:.85}
+.pilot{display:flex;gap:14px;align-items:center;min-width:260px;flex:0 1 380px}
+.badge{width:52px;height:58px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--red);display:grid;place-items:center;font:700 20px "Chakra Petch";flex:none}
+.xp{flex:1}.xp b{font-family:"Chakra Petch"}.bar{height:10px;background:rgba(255,255,255,.25);border-radius:5px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--yel);width:0;transition:width .6s}
+</style>
+<header class="top"><div class="band">
+  <div><h1>Accademia Piloti <span>guida a Gundam Assemble</span></h1><p>Le regole del Core Rulebook v1.0, spiegate missione per missione · fan tool non ufficiale</p></div>
+  <div class="pilot"><div class="badge" id="rkIcon">1</div><div class="xp"><b id="rkName">Recluta</b> · <span id="xpTxt">0 XP</span><div class="bar"><i id="xpBar"></i></div><small id="xpNext"></small></div></div>
+</div></header>
+
+<style>
+.map h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:4px}
+.map>p{color:var(--mute);margin:0 0 18px}
+.sectors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.sector{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.sector h3{font-size:19px;display:flex;justify-content:space-between;gap:8px}
+.sector h3 small{font:500 14px Barlow;color:var(--mute)}
+.sector>p{margin:4px 0 12px;color:var(--mute);font-size:15px}
+.hexes{display:flex;flex-wrap:wrap;gap:6px 4px}
+.hex{width:92px;height:104px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);border:0;border-radius:0;padding:10px 8px;background:var(--blueb);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 13px/1.15 Barlow;text-align:center;min-height:0}
+.hex:nth-child(even){margin-top:30px}
+.hex b{font:700 18px "Chakra Petch"}
+.hex.done{background:var(--blue);color:#fff}.hex.done b::after{content:" ✓";color:var(--yel)}
+.hex.lock{background:var(--line);color:var(--mute)}
+.hex.next{background:var(--red);color:#fff;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{filter:brightness(1.18)}}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.tools small{color:var(--mute)}
+</style>
+<section class="band map" id="map">
+  <h2>Mappa della campagna</h2>
+  <p>Completa ogni missione (lezione + quiz) per guadagnare XP e sbloccare la successiva. Il Settore 1 basta per giocare la prima partita.</p>
+  <div class="sectors" id="sectors"></div>
+  <div class="tools"><button class="ghost" id="unlockAll">Sblocca tutte le missioni</button><button class="ghost" id="reset">Azzera progressi</button><small>I progressi restano salvati in questo browser.</small></div>
+</section>
+
+<style>
+.mis{display:none}.mis.on{display:block}
+.mhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mhead h2{font-size:clamp(24px,3vw,34px)}.mhead .tag{font:600 14px Barlow;color:var(--red)}
+.card{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:10px;padding:clamp(16px,3vw,30px);max-width:880px}
+.card h3{font-size:22px;margin-bottom:10px}
+.card p,.card li{max-width:68ch}.card ul,.card ol{padding-left:22px}
+.card .tip{background:var(--blueb);border-radius:8px;padding:10px 14px;margin:12px 0}
+.card .tip::before{content:"Consiglio dell'istruttore: ";font-weight:600;color:var(--blue)}
+.card .ex{border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:12px 0}
+.card .ex::before{content:"Esempio dal manuale: ";font-weight:600;color:var(--red)}
+.dots{display:flex;gap:6px;margin:16px 0}.dots i{width:28px;height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--blue)}.dots i.q{background:var(--yel)}
+.nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;max-width:880px}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{background:var(--panel);color:var(--ink);border:2px solid var(--line);text-align:left;padding:10px 14px;font-weight:500;line-height:1.35}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}
+.opts button.ko{border-color:var(--red)}
+.fb{font-weight:500;margin-top:6px}
+.win{text-align:center;padding:24px 10px}.win .hd{font-size:40px;color:var(--blue)}.win p{margin:8px auto}
+</style>
+<section class="band mis" id="mis">
+  <div class="mhead"><div><div class="tag" id="mTag"></div><h2 id="mTitle"></h2></div><button class="ghost" id="back">← Torna alla mappa</button></div>
+  <div class="card" id="mBody" aria-live="polite"></div>
+  <div class="dots" id="dots"></div>
+  <div class="nav"><button class="ghost" id="prev">← Indietro</button><button id="next">Avanti →</button></div>
+</section>
+
+<style>
+.sim{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.sim .hd{font-size:16px;color:var(--blue);margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.row label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:3px}
+.track{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:10px 0}
+.track div{aspect-ratio:1/1.1;background:var(--panel);border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;font:700 15px "Chakra Petch";position:relative}
+.track div.u{background:var(--red);color:#fff;border-color:var(--red)}
+.log{font-size:15px;min-height:1.5em}
+.dice{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.die{width:46px;height:46px;border-radius:8px;display:grid;place-items:center;font:700 18px "Chakra Petch";border:2px solid var(--line);background:var(--panel)}
+.die.h{border-color:var(--blue);background:var(--blueb)}.die.c{border-color:var(--yel);background:var(--yel);color:#111}.die.m{opacity:.45}
+.res{font:700 20px "Chakra Petch"}
+.steps{display:grid;gap:6px}.steps button{background:var(--panel);color:var(--ink);border:2px solid var(--line);text-align:left;font-weight:500}
+.steps button.ok{border-color:var(--ok)}.steps button.ko{border-color:var(--red)}
+.done-list{margin:8px 0;padding-left:22px}
+</style>
+
+<style>
+.ref{border-top:1px solid var(--line)}
+.ref h2{font-size:24px;margin-bottom:12px}
+.refg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.refg div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:15px}
+.refg b{font-family:"Chakra Petch";color:var(--blue);display:block;margin-bottom:4px}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 16px 30px}
+</style>
+<section class="band ref" id="ref">
+  <h2>Scheda di riferimento rapido</h2>
+  <div class="refg">
+    <div><b>Partita</b>2 Fasi × 10 round. Vince chi ha più punti vittoria; in parità vince l'ultimo giocatore ad aver agito.</div>
+    <div><b>Azioni primarie</b>Attacco (TL dell'arma) · Dash 2 TL, 2 esagoni · Energize 2 TL, +1 Energia · Rescue 2 TL, +2 PV. Più Advance (3 esagoni).</div>
+    <div><b>Colpire</b>4+ su d10 colpisce. 1 manca sempre, 9–10 è critico e colpisce sempre. La Precisione non tocca 1, 9 e 10.</div>
+    <div><b>Precisione</b>Bersaglio più in basso +1, più in alto −1. Acqua/detriti −1 per bersaglio e −1 per attaccante. Minovsky −2 (non cumulativo).</div>
+    <div><b>Sconfitta</b>PV all'avversario, unità in Riserva, gettone +2 TL, PF pieni, stati rimossi, Energia e Upgrade restano.</div>
+    <div><b>Punti vittoria</b>Unità: suo valore · Guarnigione nemica: 2 · Rescue: 2 · Obiettivi e scenario a fine Fase.</div>
+  </div>
+</section>
+<footer>Fan tool gratuito e non ufficiale, non affiliato né approvato da Bandai Namco, Sunrise o dall'editore del gioco. Gundam e i nomi correlati sono marchi dei rispettivi proprietari. Riassunto basato sul GUNDAM ASSEMBLE Official Core Rulebook v1.0 (28 agosto 2026): in caso di dubbio vale il manuale ufficiale.</footer>
+
+<script>
+{
+const S=[
+{n:"Settore 1 · Recluta",d:"Tutto quello che serve per la prima partita."},
+{n:"Settore 2 · Pilota",d:"Terreno, linea di vista, risposte e stati."},
+{n:"Settore 3 · Asso",d:"Costruire squadra e mazzo, Carrier e scenari."}];
+const M=[
+{s:0,t:"Briefing",sub:"Come si vince",steps:[
+["Benvenuto, pilota",`<p>Gundam Assemble è un gioco tattico di miniature: guidi una squadra di Mobile Suit su una mappa a esagoni. Ogni partita si basa su uno <b>scenario</b>, che decide la preparazione e le condizioni di vittoria.</p><p>Una partita dura <b>2 Fasi da 10 round</b> ciascuna: 20 round in tutto.</p>`],
+["Come si fanno punti",`<p>Vince chi ha più <b>punti vittoria (PV)</b> alla fine della seconda Fase. Si guadagnano:</p><ul><li>sconfiggendo un'unità nemica: ottieni il suo valore PV, stampato sulla sua carta;</li><li>sconfiggendo una Guarnigione nemica: 2 PV;</li><li>salvando (Rescue) una Guarnigione alleata: 2 PV;</li><li>a fine Fase, per ogni Obiettivo che controlli e per gli obiettivi dello scenario.</li></ul><p>In caso di parità vince <b>l'ultimo giocatore ad aver agito</b> nella partita.</p><div class="tip">Distruggere i nemici conta, ma gli Obiettivi pagano a ogni fine Fase: non dimenticarli.</div>`]],
+q:[{q:"Quanti round dura in tutto una partita standard?",o:["10","20","Finché un giocatore resta senza unità"],a:1,x:"Due Fasi da 10 round ciascuna."},{q:"Finisce in parità ai punti. Chi vince?",o:["Chi ha sconfitto più unità","L'ultimo giocatore ad aver agito","Si gioca una terza Fase"],a:1,x:"Il manuale assegna la vittoria all'ultimo giocatore che ha agito."}]},
+{s:0,t:"Hangar",sub:"Preparare la partita",steps:[
+["La tua squadra",`<p>Prima di giocare ogni giocatore prepara una <b>squadra</b> di unità (di solito 3 o 5, lo dice lo scenario) e un <b>mazzo di 9 carte Tattica</b>.</p><p>Ogni unità porta con sé: la miniatura, la carta unità (statistiche, armi, abilità) e un <b>gettone Timeline</b>.</p>`],
+["Leggere la carta unità",`<ul><li><b>Nome e titolo distintivo</b> (es. "Legendary Hero").</li><li><b>Valore Timeline iniziale</b>: dove parte sul tracciato.</li><li><b>Punti ferita</b>: a zero, l'unità è sconfitta.</li><li><b>Valore PV</b>: quanto guadagna l'avversario se ti abbatte.</li><li><b>Tratti</b>: pilota, fazione, caratteristiche. Decidono quali carte Tattica puoi usare.</li><li><b>Armi</b> e <b>abilità</b>.</li></ul>`],
+["Preparazione, passo passo",`<ol><li>Piazza il tabellone e, secondo lo scenario, Basi o Carrier, Guarnigioni, Upgrade, Energia, Obiettivi e terreno.</li><li>Tieni a portata di mano i token extra, i dadi d'attacco e i segnalini controllo.</li><li>Ognuno mette i gettoni Timeline sul tracciato secondo il valore iniziale. Se più tue unità condividono uno spazio, impilale nell'ordine che preferisci: <b>chi sta sopra agisce prima</b>.</li><li>Inizia chi ha l'unità col valore iniziale più basso. In parità, ognuno tira un dado: il più alto comincia.</li><li>Si risolvono le abilità <b>Setup</b>, a partire dal primo giocatore.</li><li>Mescola il mazzo e <b>pesca 3 carte</b>.</li></ol>`]],
+q:[{q:"Due tue unità partono entrambe dallo spazio 2. Quale agisce prima?",o:["Quella con più punti ferita","Quella in cima alla pila, che hai scelto tu","Si tira un dado"],a:1,x:"Impili i gettoni nell'ordine che preferisci; quello sopra agisce per primo."},{q:"Quante carte Tattica peschi a inizio partita?",o:["3","5","9"],a:0,x:"3 all'inizio, altre 3 alla fine della prima Fase."}]},
+{s:0,t:"La Timeline",sub:"Il cuore del gioco",steps:[
+["Il tempo è una risorsa",`<p>Non ci sono turni fissi: c'è il <b>tracciato Timeline</b> con 10 spazi, uno per round. Si risolvono gli spazi in ordine: prima agiscono tutte le unità sullo spazio 1, poi sullo spazio 2 e così via. Gli spazi vuoti si saltano.</p><p>Quasi ogni azione ha un <b>costo TL</b>: sposti il gettone in avanti di quel numero di spazi. Più l'azione è potente, più tardi tornerai ad agire.</p>`],
+["Pagare e sforare",`<ul><li>Il costo TL si paga <b>subito dopo aver dichiarato</b> l'azione, prima di risolverla.</li><li>Se superi lo spazio 10, il gettone riparte dallo spazio 1: ora agirai nella <b>Fase successiva</b>.</li><li>Se arrivi su uno spazio con altre tue unità, metti il gettone <b>in fondo alla pila</b>.</li><li>Se sullo stesso spazio ci sono unità di entrambi, si alterna: chi ha agito più di recente agisce per ultimo.</li></ul><div class="ex">Zeong agisce al round 8 e spara un'arma da 4 TL: va al 10 (2 spazi), poi riparte da 1 e arriva al 2 della Fase successiva.</div>`],
+["Simulatore Timeline",`<p>Prova a spendere il tempo del Gundam. Guarda cosa succede quando sfori lo spazio 10.</p><div class="sim" id="simTL"></div>`],
+["Fine Fase",`<p>Quando si è finito il round 10 (o non ci sono più gettoni nella Fase):</p><ul><li><b>Fine Fase 1</b>: si risolvono gli obiettivi della Fase 1 e si contano i PV, ognuno pesca 3 carte, inizia la Fase 2.</li><li><b>Fine Fase 2</b>: si risolvono gli obiettivi della Fase 2, si confrontano i PV e si proclama il vincitore.</li></ul>`]],
+q:[{q:"Sei al round 9 e attacchi con un'arma da 3 TL. Dove finisce il gettone?",o:["Spazio 10 della Fase attuale","Spazio 2 della Fase successiva","Spazio 12"],a:1,x:"9→10 è un passo, poi riparti: 1, 2. Agirai al round 2 della Fase successiva."},{q:"Quando si paga il costo TL?",o:["A fine attivazione","Dopo aver risolto l'azione","Subito dopo averla dichiarata"],a:2,x:"Prima della risoluzione: per questo l'unità avanza anche se l'attacco va male."}]},
+{s:0,t:"Al decollo",sub:"Schierare e attivare le unità",steps:[
+["La Riserva e lo schieramento",`<p>Le unità iniziano nella <b>Riserva</b>, fuori dal tabellone. La prima volta che attivi un'unità la <b>schieri</b>: la metti sullo stesso esagono della tua Base (o adiacente all'esagono centrale del tuo Carrier) e la attivi subito.</p><p>Nessuna unità può finire il movimento su una Base: deve <b>muoversi almeno di un esagono</b> prima di terminare l'attivazione.</p><p>Le unità in Riserva non possono essere attaccate né ricevere stati.</p>`],
+["Cosa fai in un'attivazione",`<ul><li><b>Advance</b>: il movimento base, fino a 3 esagoni.</li><li><b>Una Azione Primaria, obbligatoria</b>:<ul><li><b>Attacco</b>: paghi il TL dell'arma;</li><li><b>Dash</b>: 2 TL, ti muovi fino a 2 esagoni;</li><li><b>Energize</b>: 2 TL, +1 Energia sulla carta;</li><li><b>Rescue</b>: 2 TL, salvi una Guarnigione alleata adiacente (+2 PV).</li></ul></li><li>Ogni abilità <b>Command</b> una volta.</li><li><b>Al massimo una carta Tattica</b>.</li></ul><div class="tip">Advance + Dash = fino a 5 esagoni in una sola attivazione, al costo di 2 TL.</div>`],
+["Azioni aggiuntive",`<p>Alcune abilità concedono azioni <b>aggiuntive</b>: così un'unità può, per esempio, attaccare due volte. Un'azione il cui costo TL è ridotto a 0 da un'abilità conta come aggiuntiva e non consuma l'Azione Primaria.</p>`]],
+q:[{q:"Quante Azioni Primarie devi fare in un'attivazione normale?",o:["Nessuna, sono facoltative","Esattamente una","Quante vuoi pagando TL"],a:1,x:"Devi sceglierne una; altre arrivano solo da abilità che concedono azioni aggiuntive."},{q:"Quante carte Tattica puoi giocare per attivazione?",o:["Al massimo una","Due","Tutte quelle in mano"],a:0,x:"Una per attivazione."}]},
+{s:0,t:"Manovre",sub:"Movimento e ingaggio",steps:[
+["Muoversi sugli esagoni",`<ul><li>Ti muovi un esagono alla volta, in qualsiasi direzione, e puoi fermarti quando vuoi.</li><li>Se ti muovi, non puoi finire nell'esagono di partenza.</li><li>Puoi <b>attraversare gli alleati</b>, non i nemici, le Guarnigioni nemiche, i Carrier o le strutture nemiche.</li><li>Non puoi finire su un esagono già occupato.</li><li>Non puoi fare altro a metà movimento: niente "mi muovo, sparo, riprendo".</li></ul>`],
+["Ingaggio",`<p>Sei <b>Ingaggiato</b> quando sei adiacente a un'unità o Guarnigione nemica <b>alla stessa elevazione</b>. Mentre sei Ingaggiato:</p><ul><li>ogni movimento iniziato perde 1 esagono;</li><li>ogni tuo attacco deve colpire almeno uno dei nemici con cui sei Ingaggiato.</li></ul><p>Gli Upgrade <b>Velocità</b> aggiungono +1 esagono ciascuno, ma solo all'Advance, non al Dash.</p>`],
+["Calcolatore di movimento",`<div class="sim" id="simMV"></div>`]],
+q:[{q:"Il tuo Gundam è adiacente a uno Zaku alla stessa quota. Vuoi sparare a un altro nemico lontano. Puoi?",o:["Sì, se è in gittata","No, devi includere lo Zaku tra i bersagli","Sì, ma con −1 Precisione"],a:1,x:"Da Ingaggiato devi bersagliare almeno uno dei nemici con cui sei Ingaggiato."},{q:"Un Upgrade Velocità aumenta il Dash?",o:["Sì, +1 esagono","No, vale solo per l'Advance"],a:1,x:"La Velocità influenza solo l'Advance."}]},
+{s:0,t:"Fuoco!",sub:"Attaccare e infliggere danni",steps:[
+["Dichiarare l'attacco",`<p>Annunci <b>bersaglio e arma</b>. Le abilità che vuoi usare prima vanno usate prima di dichiarare. Ogni arma ha:</p><ul><li><b>Costo TL</b>;</li><li><b>Gittata</b>: 1 significa solo adiacente;</li><li><b>Forza</b>: quanti dadi a 10 facce tiri;</li><li><b>Effetti dell'arma</b> e un <b>effetto critico</b>.</li></ul><p>Il bersaglio deve essere in gittata e in <b>linea di vista</b> (Settore 2).</p>`],
+["Colpi e critici",`<ul><li>Ogni dado con <b>4 o più</b> è un colpo.</li><li>Un <b>1</b> manca sempre.</li><li><b>9 o 10</b> è un <b>critico</b>: colpisce sempre e attiva l'effetto critico dell'arma (una sola volta per attacco, salvo diversa indicazione).</li></ul><p>Ogni colpo fa 1 danno; ogni <b>Scudo</b> attivo ne blocca 1. Gli effetti critici si applicano anche se gli Scudi bloccano tutto.</p>`],
+["Simulatore di dadi",`<div class="sim" id="simD1"></div>`],
+["Unità sconfitta",`<p>A 0 punti ferita l'unità è sconfitta:</p><ul><li>l'avversario guadagna i suoi PV;</li><li>torna nella Riserva e il gettone avanza di <b>2 spazi</b> come penalità;</li><li>recupera tutti i PF e perde gli stati, ma <b>tiene Energia e Upgrade</b>;</li><li>alla prossima attivazione si rischiera; se è caduta durante la propria attivazione, questa finisce subito.</li></ul><div class="tip">Ora conosci le basi: puoi giocare la prima partita. Il Settore 2 aggiunge terreno e tattica.</div>`]],
+q:[{q:"Tiri 7, 3, 9, 1. Senza modificatori, quanti colpi?",o:["1","2","3"],a:1,x:"7 colpisce, 9 è critico (colpisce), 3 e 1 mancano."},{q:"Cosa NON perde un'unità quando viene sconfitta?",o:["Gli stati","Energia e Upgrade","Il posto sul tabellone"],a:1,x:"Energia e Upgrade restano sulla carta."}]},
+{s:1,t:"Alta quota",sub:"Elevazione e salti",steps:[
+["Salire costa",`<p>Il livello più basso è il suolo (0); ogni gradino sopra è +1. Per salire spendi <b>1 movimento extra per ogni livello guadagnato</b>; scendere è gratis. Se non puoi pagare il costo extra, non puoi salire.</p><div class="ex">Dal suolo all'elevazione 2 in un solo esagono costa 3 movimenti.</div>`],
+["Saltare",`<p>Se inizi un movimento su terreno elevato, la tua quota di partenza vale per tutto il movimento: puoi <b>saltare</b> fessure e passare sopra nemici più in basso. Paghi extra solo se sali oltre la quota di partenza. Dal suolo non si salta.</p>`],
+["Quota e Precisione",`<p>Attaccare un bersaglio <b>più in basso</b> dà <b>+1 Precisione</b>; uno <b>più in alto</b> dà <b>−1</b>. La Precisione si somma a ogni dado, tranne 1, 9 e 10: non trasforma mai un tiro in critico.</p>`]],
+q:[{q:"Quanto costa muoversi di un esagono dal suolo all'elevazione 1?",o:["1","2","3"],a:1,x:"1 per l'esagono + 1 per il livello guadagnato."},{q:"Con +1 Precisione tiri un 8. È un critico?",o:["Sì, diventa 9","No, la Precisione non crea critici"],a:1,x:"Serve un 9 o 10 naturale."}]},
+{s:1,t:"Mirino",sub:"Linea di vista e attacchi ad area",steps:[
+["Tracciare la linea",`<p>Per gittata 2 o più serve <b>linea di vista</b>: una linea dal centro del tuo esagono al centro del bersaglio. Non serve contro bersagli adiacenti. Se la linea passa esattamente tra due esagoni, sceglie chi agisce.</p><p>È bloccata se attraversa:</p><ul><li>terreno più alto <b>di entrambi</b>;</li><li>nemici (non il bersaglio) o strutture nemiche alla <b>stessa quota di entrambi</b>.</li></ul><p>Se siete a quote diverse, la blocca anche terreno o nemico alla quota di chi sta più in alto. <b>Gli alleati non bloccano mai.</b></p>`],
+["Gittata contro \"entro X esagoni\"",`<p>"Gittata X" richiede linea di vista. "Entro X esagoni" no. Alcune armi ignorano del tutto la linea di vista.</p>`],
+["Attacchi ad area (AoE)",`<ul><li>Scegli come applicare lo schema dell'arma (la "SP" nella gittata lo segnala).</li><li>Per la linea di vista gli AoE ignorano unità e Guarnigioni.</li><li>Colpisci <b>tutti</b> i nemici nell'area: non puoi escluderne.</li><li>Un solo tiro di dadi; i colpi si calcolano per ogni bersaglio coi suoi modificatori di terreno.</li><li>Un bonus che vale per almeno un bersaglio vale per tutto l'attacco.</li></ul>`]],
+q:[{q:"Un tuo alleato è tra te e il bersaglio, alla stessa quota. La linea di vista è bloccata?",o:["Sì","No, gli alleati non bloccano"],a:1,x:"Bloccano solo terreno, nemici e strutture nemiche."},{q:"Con un AoE puoi escludere un nemico nell'area?",o:["Sì, scegli tu","No, sono tutti bersagli"],a:1,x:"Tutti i nemici nell'area e in linea di vista vengono colpiti."}]},
+{s:1,t:"Contrattacco",sub:"Sequenza d'attacco e abilità",steps:[
+["I tipi di abilità",`<ul><li><b>Command</b>: solo mentre attivi l'unità, una volta per attivazione, mai a metà di un'altra azione.</li><li><b>Response</b>: si usano appena scatta la condizione, anche nel turno avversario. Puoi rispondere a trigger diversi con la stessa abilità, ma non due volte allo stesso trigger. Un AoE crea un trigger per ogni bersaglio.</li><li><b>Attack</b>: un attacco speciale che sostituisce l'Attacco primario.</li><li><b>Ongoing</b>: sempre attive.</li><li><b>Setup</b>: si risolvono in preparazione.</li></ul><p>Le abilità a Energia usano l'Energia dell'unità che le attiva. Se un effetto dice "non può", batte quello che dice "può".</p>`],
+["Ordina la sequenza",`<p>Clicca i 9 passi dell'attacco nell'ordine giusto.</p><div class="sim" id="simSEQ"></div><div class="tip">Se entrambi vogliono rispondere nello stesso momento, si risolve prima l'attaccante, poi il difensore.</div>`]],
+q:[{q:"Quando scatta la Frattura (Fracture)?",o:["Quando si tirano i dadi","Quando il danno viene inflitto","A fine attivazione"],a:1,x:"Si applica al passo del danno, come parte del danno d'attacco."}]},
+{s:1,t:"Terreno ostile",sub:"Acqua, detriti, Minovsky",steps:[
+["Terreni speciali",`<ul><li><b>Acqua</b> e <b>campi di detriti</b>: −1 esagono a ogni movimento iniziato lì; −1 Precisione se il bersaglio è dentro, −1 se l'attaccante è dentro (−2 se entrambi).</li><li><b>Particelle Minovsky</b>: −2 Precisione contro bersagli non adiacenti se l'attaccante o il bersaglio sono dentro. Non è cumulativo: al massimo −2.</li><li><b>Terreno invalicabile</b>: non si attraversa senza Hover, e nessuno può finirci sopra.</li></ul><p>Hover ignora le penalità di terreno ed elevazione in movimento.</p>`],
+["Simulatore completo",`<p>Combina quota, terreno, Scudi e stati.</p><div class="sim" id="simD2"></div>`]],
+q:[{q:"Attaccante e bersaglio sono entrambi nelle particelle Minovsky, a 3 esagoni. Modificatore?",o:["−2","−4","Nessuno"],a:0,x:"Le penalità Minovsky non si sommano."}]},
+{s:1,t:"Guerra elettronica",sub:"Stati, Push e Pull, Upgrade",steps:[
+["Stati",`<p>Ogni unità può avere un solo segnalino per tipo. Gli stati colpiscono solo unità e Carrier.</p><ul><li><b>Disarm</b>: al prossimo attacco ritira tutti i dadi a segno e non attiva critici. Poi si rimuove.</li><li><b>Fracture</b>: la prossima volta che subisce 3+ danni d'attacco in un colpo, ne prende altri 3. Non vale per i danni diretti delle abilità.</li><li><b>Slow</b>: al prossimo Advance non si muove. Non ferma il Dash.</li></ul>`],
+["Push e Pull",`<ul><li><b>Push X</b>: allontani il nemico fino a X esagoni, ognuno più lontano dalla fonte.</li><li><b>Pull X</b>: lo avvicini, ognuno più vicino. Non puoi tirare chi è già adiacente alla stessa quota.</li><li>Ignorano ingaggio e penalità di terreno, ma non si sale di quota.</li><li><b>Collisione</b> con terreno, alleati o nemici: tutti i coinvolti subiscono 2 danni e il movimento si ferma. Gli Scudi la bloccano.</li></ul>`],
+["Upgrade ed Energia",`<p>Li raccogli <b>terminando</b> un movimento sull'esagono; passarci sopra non basta.</p><ul><li><b>Scudo</b>: blocca 1 danno, poi si gira coperto; si riattiva all'inizio della tua prossima attivazione.</li><li><b>Velocità</b>: +1 esagono all'Advance.</li><li><b>Forza</b>: +1 dado a ogni attacco, per tutta la partita.</li></ul><p>Uno Scudo ridistribuito o rubato torna attivo.</p>`]],
+q:[{q:"Un'unità con Slow fa Dash. Si muove?",o:["Sì, Slow vale solo per l'Advance","No"],a:0,x:"Slow blocca solo il prossimo Advance."},{q:"Un Push spinge il nemico contro una roccia. Cosa succede?",o:["Si ferma senza danni","Subisce 2 danni da collisione","Sale sulla roccia"],a:1,x:"Collisione: 2 danni e il Push termina."}]},
+{s:2,t:"Squadra d'élite",sub:"Costruire squadra e mazzo",steps:[
+["La squadra",`<p>Scegli liberamente le unità, anche di epoche diverse. Unica regola: niente copie con lo stesso numero di carta, salvo le unità <b>Mass Produced</b>, che però vanno rese chiaramente distinguibili insieme ai loro gettoni.</p>`],
+["Il mazzo Tattica",`<ul><li><b>Esattamente 9 carte</b>, una copia per carta.</li><li>Le carte <b>Signature</b> riportano un titolo: servono l'unità con quel titolo in squadra, e solo lei le usa.</li><li>Le carte con un tratto (es. Zeon) richiedono almeno un'unità con quel tratto.</li><li>Si pescano 3 carte all'inizio e 3 a fine Fase 1. Mazzo finito, niente più pescate.</li><li>Ogni Fase oltre la seconda aggiunge 3 carte (12 per 3 Fasi, 15 per 4).</li></ul><div class="ex">"Epic Shot" ha il titolo Legendary Hero: anche con due RX-78-2 in squadra, solo il Gundam "Legendary Hero" può usarla.</div>`]],
+q:[{q:"Quante copie della stessa carta Tattica puoi mettere nel mazzo?",o:["Una","Due","Tre"],a:0,x:"Una sola copia per carta."}]},
+{s:2,t:"Nave madre",sub:"I Carrier",steps:[
+["Regole dei Carrier",`<ul><li>Si attivano come unità e di solito sostituiscono la Base: si schiera adiacenti all'esagono centrale, a qualsiasi quota.</li><li><b>Movimento</b>: scegli se partire dalla prua o dalla poppa, avanza di un esagono e il centro occupa quello liberato. Ignorano unità, Guarnigioni e penalità di terreno, ma finiscono a quota uniforme.</li><li>Non causano né subiscono Ingaggio; Push, Pull e movimenti da abilità non li spostano.</li><li>Gittata e linea di vista partono dall'esagono di prua.</li><li>Se sconfitti diventano <b>disabilitati</b>: restano sul tabellone, perdono il gettone Timeline, bloccano ancora movimento e vista, non contestano Obiettivi, ma si può ancora schierare da loro.</li><li>Il terreno speciale vale solo per gli esagoni del Carrier che ci stanno dentro.</li></ul>`]],
+q:[{q:"Un Carrier viene sconfitto. Puoi ancora schierarci unità?",o:["Sì","No"],a:0,x:"Il Carrier disabilitato resta e permette ancora lo schieramento."}]},
+{s:2,t:"Operazione finale",sub:"Obiettivi e Guarnigioni",steps:[
+["Controllare gli Obiettivi",`<p>Quando un'unità <b>termina la propria attivazione</b> sopra o accanto a un Obiettivo, lo <b>contesta</b>. Ci riesce se lì intorno ci sono più alleati che nemici:</p><ul><li>Obiettivo neutrale → lo catturi (metti il segnalino del tuo colore);</li><li>Obiettivo avversario → torna neutrale.</li></ul><p>Lo controlli finché l'avversario non vince una contesa, anche se te ne vai. I movimenti fuori dalla tua attivazione non contestano. Gli effetti di <b>cattura</b> ignorano la contesa.</p>`],
+["Obiettivi trasportabili",`<p>Si raccolgono terminando il movimento sopra, come gli Upgrade. Cadono sull'esagono se l'unità fa Dash, subisce Push o Pull, o viene sconfitta.</p>`],
+["Guarnigioni",`<ul><li>Hanno 1 PF; sconfiggerne una nemica vale 2 PV.</li><li>Salvarne una alleata (Rescue, 2 TL, adiacente) vale 2 PV.</li><li>Bloccano movimento e linea di vista e causano Ingaggio come le unità, ma non contano come "unità" per le abilità.</li></ul><div class="tip">Hai completato l'addestramento. Lo scenario che sceglierai aggiungerà le sue regole: leggilo sempre per intero.</div>`]],
+q:[{q:"Quando un'unità contesta un Obiettivo?",o:["Ogni volta che ci passa accanto","Quando termina la propria attivazione sopra o accanto","Solo a fine Fase"],a:1,x:"La contesa avviene a fine attivazione dell'unità."},{q:"Hai catturato un Obiettivo e ti allontani. Lo perdi?",o:["Sì, subito","No, finché l'avversario non vince una contesa"],a:1,x:"Il controllo resta finché l'avversario non lo vince."}]}
+];
+const RANKS=[[0,"Recluta"],[400,"Pilota"],[900,"Asso"],[1300,"Newtype"]];
+const $=id=>document.getElementById(id);
+let st={done:[],all:false};
+try{const v=JSON.parse(localStorage.getItem("ga-acad")||"null");if(v&&Array.isArray(v.done))st=v}catch(e){}
+const save=()=>{try{localStorage.setItem("ga-acad",JSON.stringify(st))}catch(e){}};
+const xp=()=>st.done.length*100;
+function hud(){const x=xp();let r=0;RANKS.forEach((k,i)=>{if(x>=k[0])r=i});const nx=RANKS[r+1];
+$("rkName").textContent=RANKS[r][1];$("rkIcon").textContent=r+1;$("xpTxt").textContent=x+" XP";
+$("xpBar").style.width=(nx?(x-RANKS[r][0])/(nx[0]-RANKS[r][0])*100:100)+"%";$("xpNext").textContent=nx?`Prossimo grado: ${nx[1]} a ${nx[0]} XP`:"Grado massimo raggiunto";}
+const open=i=>st.all||i===0||st.done.includes(i-1)||st.done.includes(i);
+function map(){const nextI=M.findIndex((m,i)=>!st.done.includes(i)&&open(i));
+$("sectors").innerHTML=S.map((s,si)=>{const ms=M.map((m,i)=>[m,i]).filter(([m])=>m.s===si);const d=ms.filter(([,i])=>st.done.includes(i)).length;
+return `<div class="sector"><h3>${s.n}<small>${d}/${ms.length}</small></h3><p>${s.d}</p><div class="hexes">${ms.map(([m,i])=>{const c=st.done.includes(i)?"done":!open(i)?"lock":i===nextI?"next":"";
+return `<button class="hex ${c}" data-i="${i}" ${c==="lock"?"disabled":""} aria-label="Missione ${i+1}: ${m.t}"><b>${i+1}</b>${m.t}</button>`}).join("")}</div></div>`}).join("");hud();}
+let cur=0,step=0;
+function go(i){cur=i;step=0;$("map").style.display="none";$("ref").style.display="none";$("mis").classList.add("on");render();window.scrollTo(0,0)}
+function home(){$("mis").classList.remove("on");$("map").style.display="";$("ref").style.display="";map()}
+function render(){const m=M[cur],n=m.steps.length+1;$("mTag").textContent=`Missione ${cur+1} · ${S[m.s].n}`;$("mTitle").textContent=`${m.t}: ${m.sub}`;
+$("dots").innerHTML=Array.from({length:n},(_,k)=>`<i class="${k<=step?"on":""} ${k===n-1?"q":""}"></i>`).join("");
+$("prev").disabled=step===0;
+if(step<m.steps.length){$("mBody").innerHTML=`<h3>${m.steps[step][0]}</h3>${m.steps[step][1]}`;$("next").textContent=step===m.steps.length-1?"Al quiz →":"Avanti →";$("next").disabled=false;mount();}
+else quiz();}
+function quiz(){const m=M[cur];let ok=0,ans=0;$("next").textContent="Completa la missione";$("next").disabled=true;
+$("mBody").innerHTML=`<h3>Verifica sul campo</h3>`+m.q.map((q,qi)=>`<div data-q="${qi}"><p><b>${qi+1}.</b> ${q.q}</p><div class="opts">${q.o.map((o,oi)=>`<button data-o="${oi}">${o}</button>`).join("")}</div><div class="fb"></div></div>`).join("");
+$("mBody").querySelectorAll("[data-q]").forEach(box=>{const q=m.q[+box.dataset.q];let tried=false;box.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{
+if(box.dataset.solved)return;const good=+b.dataset.o===q.a;b.classList.add(good?"ok":"ko");
+box.querySelector(".fb").textContent=(good?"Corretto! ":"Non proprio. ")+(good?q.x:"Riprova.");
+if(good){box.dataset.solved=1;ans++;if(!tried)ok++;if(ans===m.q.length)$("next").disabled=false}tried=true;})});}
+function win(){const first=!st.done.includes(cur);if(first){st.done.push(cur);save()}
+$("mBody").innerHTML=`<div class="win"><div class="hd">Missione completata</div><p>${first?"+100 XP":"Missione già completata in precedenza"}</p><p>${cur+1<M.length?`Prossima: <b>${M[cur+1].t}</b> · ${M[cur+1].sub}`:"Addestramento concluso. Buona caccia, pilota."}</p></div>`;
+$("dots").innerHTML="";$("next").textContent=cur+1<M.length?"Prossima missione →":"Torna alla mappa";$("next").disabled=false;$("prev").disabled=true;step=99;hud();}
+$("next").onclick=()=>{const m=M[cur];if(step===99){cur+1<M.length?go(cur+1):home();return}if(step===m.steps.length){win();return}step++;render();window.scrollTo({top:$("mis").offsetTop-10})};
+$("prev").onclick=()=>{if(step>0&&step!==99){step--;render()}};
+$("back").onclick=home;
+$("sectors").onclick=e=>{const b=e.target.closest(".hex");if(b&&!b.disabled)go(+b.dataset.i)};
+$("unlockAll").onclick=()=>{st.all=true;save();map()};
+$("reset").onclick=e=>{if(e.target.dataset.c){st={done:[],all:false};save();map();e.target.textContent="Azzera progressi";delete e.target.dataset.c}else{e.target.dataset.c=1;e.target.textContent="Confermi? Clicca di nuovo"}};
+
+/* --- simulatori --- */
+function mount(){const b=$("mBody");if(b.querySelector("#simTL"))simTL();if(b.querySelector("#simMV"))simMV();if(b.querySelector("#simD1"))simDice("simD1",false);if(b.querySelector("#simD2"))simDice("simD2",true);if(b.querySelector("#simSEQ"))simSEQ();}
+function simTL(){const el=$("simTL");let pos=1,ph=1,over=false;const A=[["Beam Saber",3],["Beam Rifle",2],["Dash",2],["Energize",2],["Arma pesante",4],["Sconfitto (+2)",2]];
+el.innerHTML=`<div class="hd">Gundam RX-78-2 · <span id="tlPh"></span></div><div class="track" id="tlTr"></div><div class="row">${A.map((a,i)=>`<button class="ghost" data-a="${i}">${a[0]} · ${a[1]} TL</button>`).join("")}<button data-r>Ricomincia</button></div><div class="log" id="tlLog">Il gettone parte dallo spazio 1.</div>`;
+const draw=()=>{$("tlTr").innerHTML=Array.from({length:10},(_,k)=>`<div class="${k+1===pos&&!over?"u":""}">${k+1}</div>`).join("");$("tlPh").textContent=over?"Partita finita":`Fase ${ph}, round ${pos}`};
+el.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-r")){pos=1;ph=1;over=false;$("tlLog").textContent="Il gettone parte dallo spazio 1.";draw();return}
+if(over)return;const [nm,c]=A[+b.dataset.a];let p=pos+c,msg=`${nm}: paghi ${c} TL, da ${pos} a `;
+if(p>10){p-=10;ph++;if(ph>2){over=true;$("tlLog").textContent=msg+"oltre il 10: sarebbe la Fase 3, ma la partita finisce dopo 2 Fasi.";draw();return}msg+=`${p} della Fase ${ph}: hai sforato il 10 e ripartito da 1.`}else msg+=`${p}.`;
+pos=p;$("tlLog").textContent=msg;draw()};draw();}
+function simMV(){const el=$("simMV");el.innerHTML=`<div class="hd">Quanti esagoni posso fare?</div><div class="row">
+<label>Upgrade Velocità<input type="number" id="mvS" min="0" max="5" value="0"></label>
+<label>Ingaggiato<select id="mvE"><option value="0">No</option><option value="1">Sì</option></select></label>
+<label>Parto in acqua/detriti<select id="mvW"><option value="0">No</option><option value="1">Sì</option></select></label>
+<label>Slow<select id="mvL"><option value="0">No</option><option value="1">Sì</option></select></label></div><div class="res" id="mvR"></div><div class="log" id="mvN"></div>`;
+const f=()=>{const s=Math.max(0,+$("mvS").value||0),pen=+$("mvE").value+ +$("mvW").value,sl=+$("mvL").value;
+const adv=sl?0:Math.max(0,3+s-pen),dash=Math.max(0,2-pen);
+$("mvR").textContent=`Advance: ${adv} · Dash: ${dash} · Totale: ${adv+dash}`;
+$("mvN").textContent=(sl?"Slow annulla questo Advance, ma non il Dash. ":"")+"Ricorda: salire di quota costa 1 movimento in più per livello."};
+el.oninput=f;f();}
+function simDice(id,full){const el=$(id);
+el.innerHTML=`<div class="hd">${full?"Simulatore d'attacco completo":"Tira i dadi d'attacco"}</div><div class="row"><label>Forza (dadi)<input type="number" min="1" max="12" value="4" data-k="n"></label><label>Scudi del bersaglio<input type="number" min="0" max="5" value="0" data-k="sh"></label>
+${full?`<label>Quota bersaglio<select data-k="el"><option value="0">Stessa</option><option value="1">Più in basso (+1)</option><option value="-1">Più in alto (−1)</option></select></label>
+<label>Bersaglio in acqua/detriti<select data-k="tw"><option value="0">No</option><option value="-1">Sì (−1)</option></select></label>
+<label>Attaccante in acqua/detriti<select data-k="aw"><option value="0">No</option><option value="-1">Sì (−1)</option></select></label>
+<label>Minovsky (non adiacente)<select data-k="mi"><option value="0">No</option><option value="-2">Sì (−2)</option></select></label>
+<label>Attaccante Disarm<select data-k="di"><option value="0">No</option><option value="1">Sì</option></select></label>
+<label>Bersaglio Fracture<select data-k="fr"><option value="0">No</option><option value="1">Sì</option></select></label>`:""}</div>
+<div class="row"><button data-roll>Tira!</button><span id="${id}a"></span></div><div class="dice" id="${id}d"></div><div class="res" id="${id}r"></div><div class="log" id="${id}l"></div>`;
+const g=k=>{const i=el.querySelector(`[data-k="${k}"]`);return i?+i.value||0:0};
+const acc=()=>g("el")+g("tw")+g("aw")+g("mi");
+const showAcc=()=>{if(full){const a=acc();$(id+"a").textContent=`Precisione totale: ${a>0?"+":""}${a} · colpisci con ${Math.min(9,Math.max(2,4-a))}+ (1 manca sempre, 9–10 critico)`}};
+el.oninput=showAcc;showAcc();
+el.querySelector("[data-roll]").onclick=()=>{const n=Math.min(12,Math.max(1,g("n"))),a=acc(),d10=()=>1+Math.floor(Math.random()*10);
+const cls=r=>r===1?"m":r>=9?"c":(r+a>=4?"h":"m");let dice=Array.from({length:n},d10),note=[];
+if(g("di")){const hits=dice.filter(r=>cls(r)!=="m").length;dice=dice.map(r=>cls(r)!=="m"?d10():r);note.push(`Disarm: ritirati ${hits} dadi a segno, nessun effetto critico.`)}
+const c=dice.map(cls),hits=c.filter(x=>x!=="m").length,crit=c.filter(x=>x==="c").length;
+let dmg=Math.max(0,hits-g("sh"));if(g("fr")&&dmg>=3){dmg+=3;note.push("Fracture: 3+ danni, quindi +3 danni.")}else if(g("fr"))note.push("Fracture non scatta: servono almeno 3 danni.");
+if(crit&&!g("di"))note.push(`Critico! Si attiva l'effetto critico dell'arma (una volta per attacco).`);
+$(id+"d").innerHTML=dice.map((r,i)=>`<div class="die ${c[i]}" title="${c[i]==="c"?"critico":c[i]==="h"?"colpo":"mancato"}">${r}</div>`).join("");
+$(id+"r").textContent=`${hits} colpi → ${dmg} danni`;$(id+"l").textContent=(g("sh")?`Gli Scudi bloccano fino a ${g("sh")} danni. `:"")+note.join(" ")};}
+function simSEQ(){const el=$("simSEQ");const P=["Dichiari l'attacco","Scegli l'arma e verifichi gittata e linea di vista","Paghi il costo TL","Risposte prima del tiro","Tiri i dadi d'attacco","Risposte dopo il tiro (qui scatta Disarm)","Risolvi gli effetti critici","Infliggi i danni meno gli Scudi (qui scatta Fracture)","Risposte dopo il danno"];
+let got=0;const sh=P.map((p,i)=>[p,i]).sort(()=>Math.random()-.5);
+el.innerHTML=`<div class="hd">Sequenza d'attacco</div><ol class="done-list" id="sqD"></ol><div class="steps">${sh.map(([p,i])=>`<button data-i="${i}">${p}</button>`).join("")}</div><div class="log" id="sqL"></div>`;
+el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{if(+b.dataset.i===got){got++;b.remove();$("sqD").insertAdjacentHTML("beforeend",`<li>${P[+b.dataset.i]}</li>`);$("sqL").textContent=got===P.length?"Perfetto, sequenza completa!":"Giusto, continua."}else{b.classList.add("ko");$("sqL").textContent="Non ancora: pensa a cosa viene prima.";setTimeout(()=>b.classList.remove("ko"),600)}});}
+map();
+}
+if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
